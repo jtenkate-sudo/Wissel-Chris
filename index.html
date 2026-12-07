@@ -149,8 +149,6 @@ th:last-child,td:last-child{padding-right:10px}
 <header class="bar">
   <div class="id"><div class="team" id="team"></div><div class="clock" id="clock">00:00</div></div>
   <button class="go" id="go" type="button"></button>
-  <button class="ico" id="langBtn" type="button"></button>
-  <button class="ico" id="themeBtn" type="button"><span class="dot"></span></button>
   <button class="ico" id="gear" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -302,13 +300,7 @@ function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
 /* ---------- Toestand ---------- */
-var lang = lsGet(KEY_LANG);
-if (LANGS.indexOf(lang) < 0) {
-  var nav = (navigator.language || 'nl').slice(0,2).toLowerCase();
-  lang = LANGS.indexOf(nav) >= 0 ? nav : 'nl';
-}
-var theme = lsGet(KEY_THEME);
-if (THEMES.indexOf(theme) < 0) theme = 'paars';
+var lang = 'nl', theme = 'paars'; // vaste taal en vast thema
 
 var S = null;      // wedstrijd
 var sel = null;    // geselecteerde speler-id
@@ -486,8 +478,6 @@ function applyLang(){
   document.documentElement.lang = lang;
   var els = document.querySelectorAll('[data-t]');
   for (var i=0;i<els.length;i++) els[i].textContent = t(els[i].dataset.t);
-  $('langBtn').textContent = lang.toUpperCase();
-  $('langBtn').setAttribute('aria-label', t('langBtn'));
   $('gear').setAttribute('aria-label', t('settings'));
   $('newName').placeholder = t('newPlayer');
   applyTheme();
@@ -498,8 +488,6 @@ function applyLang(){
 }
 function applyTheme(){
   document.documentElement.dataset.kleur = theme;
-  $('themeBtn').setAttribute('aria-label', t('themeBtn') + ': ' + t('th_' + theme));
-  $('themeBtn').title = t('th_' + theme);
   var m = document.querySelector('meta[name=theme-color]');
   if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--p').trim() || '#5b2d91';
 }
@@ -698,10 +686,13 @@ function saveCloud(){
 }
 
 function renderHist(){
-  var list = $('hlist'), h = loadHist(); list.textContent = '';
+  var list = $('hlist'), h = loadHist(), wasOpen = {};
+  var od = list.querySelectorAll('details[open]');
+  for (var i=0;i<od.length;i++) wasOpen[od[i].dataset.id] = 1; // opengeklapte wedstrijden open houden
+  list.textContent = '';
   if (!h.length) { var m = document.createElement('div'); m.className = 'empty-msg'; m.textContent = t('noHistory'); list.appendChild(m); return; }
   h.forEach(function(g){
-    var d = document.createElement('details'); d.className = 'hitem'; if (askHist === g.id) d.open = true;
+    var d = document.createElement('details'); d.className = 'hitem'; d.dataset.id = g.id; if (askHist === g.id || wasOpen[g.id]) d.open = true;
     var sm = document.createElement('summary');
     var w = document.createElement('span'); w.className = 'when';
     var dt = new Date(g.date), ds = '';
@@ -766,12 +757,6 @@ $('main').addEventListener('click', function(e){
 });
 twoTap($('endBtn'), 'endMatch', endMatch);
 twoTap($('clearBtn'), 'clearMatch', clearMatch);
-$('langBtn').addEventListener('click', function(){
-  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; lsSet(KEY_LANG, lang); applyLang(); render();
-});
-$('themeBtn').addEventListener('click', function(){
-  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; lsSet(KEY_THEME, theme); applyTheme();
-});
 $('gear').addEventListener('click', function(){
   needAdmin(function(){ askDel = null; renderSettings(); $('sheet').classList.add('open'); });
 });
