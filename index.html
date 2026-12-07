@@ -124,12 +124,6 @@ th:last-child,td:last-child{padding-right:10px}
 .sheet.top .panel{border-radius:14px}
 .err{color:#b91c1c;font-weight:600;font-size:13px;min-height:16px}
 :root[data-kleur="donker"] .err{color:#fca5a5}
-.lock{position:fixed;inset:0;z-index:50;background:var(--p);display:none;align-items:center;justify-content:center;padding:20px}
-.lock.open{display:flex}
-.lockbox{background:var(--bg);border-radius:14px;padding:18px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
-.lockbox h1{margin:0;font-size:22px;font-weight:700}
-.lockbox label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
-.lockbox input{min-height:44px;border-radius:12px;border:2px solid var(--tint);background:var(--card);padding:0 10px;font-size:16px;width:100%}
 .act.wide{grid-column:1/-1}
 .hitem{background:var(--card);border-radius:13px;overflow:hidden}
 .hitem summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:600;cursor:pointer;list-style:none}
@@ -204,16 +198,6 @@ th:last-child,td:last-child{padding-right:10px}
   </form>
 </div>
 
-<div class="lock" id="lock">
-  <form class="lockbox" id="lockForm">
-    <h1>Wisselcoach</h1>
-    <label for="lockPw" data-t="password"></label>
-    <input type="password" id="lockPw" autocomplete="off" autocapitalize="off">
-    <div class="err" id="lockErr"></div>
-    <button class="btn" type="submit" data-t="open"></button>
-  </form>
-</div>
-
 <script>
 (function(){
 'use strict';
@@ -280,11 +264,11 @@ var LANGS = ['nl','de','en','fr','pl'];
 var THEMES = ['paars','blauw','groen','rood','zwart','donker'];
 var START_NAMES = ['Laith Alali','Mayghen Eloise','Owen Korte','Dane Kromosono','Julian Schuurmans','Davi Seip','Limaïro Sling','Matteo Dante Valente'];
 var KEY = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
-var KEY_OPEN = 'wisselcoach.open', KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
+var KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
 var CLOUD_FILE = 'geschiedenis.json', CLOUD_REPO = 'jtenkate-sudo/wissel-data';
 var MAX_GAP = 10 * 60 * 1000;
-/* Wachtwoorden staan hier alleen als controlegetal, niet als leesbare tekst. */
-var H_APP = 'g6cnvjd599', H_ADMIN = '1nu08b2638q';
+/* Het beheerwachtwoord staat hier alleen als controlegetal, niet als leesbare tekst. */
+var H_ADMIN = '1nu08b2638q';
 function hash(str){
   var h1 = 0xdeadbeef ^ 7, h2 = 0x41c6ce57 ^ 7;
   for (var i=0, ch; i<str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
@@ -768,11 +752,6 @@ $('pwForm').addEventListener('submit', function(e){
   } else { $('pwErr').textContent = t('wrongPw'); $('pwInput').value = ''; $('pwInput').focus(); }
 });
 $('pwCancel').addEventListener('click', closePw);
-$('lockForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  if (hash('wc|' + $('lockPw').value.trim()) === H_APP) { lsSet(KEY_OPEN, H_APP); $('lock').classList.remove('open'); $('lockPw').value = ''; }
-  else { $('lockErr').textContent = t('wrongPw'); $('lockPw').value = ''; $('lockPw').focus(); }
-});
 $('histBtn').addEventListener('click', function(){ askHist = null; renderHist(); $('histSheet').classList.add('open'); sync(); });
 $('syncBtn').addEventListener('click', sync);
 $('cloudSave').addEventListener('click', saveCloud);
@@ -825,7 +804,6 @@ document.addEventListener('visibilitychange', function(){
 });
 window.addEventListener('pagehide', function(){ tick(); save(); });
 
-if (lsGet(KEY_OPEN) !== H_APP) $('lock').classList.add('open');
 applyLang();
 render();
 if (S.running) requestWake();
