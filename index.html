@@ -186,6 +186,8 @@ th:last-child,td:last-child{padding-right:10px}
     <label for="cloudToken" data-t="cloudToken"></label>
     <div class="row"><input type="password" id="cloudToken" autocomplete="off" autocapitalize="off"></div>
     <div class="row"><span class="syncline"></span><button class="btn" id="cloudSave" type="button" data-t="cloudSave"></button></div>
+    <div class="row"><button class="btn soft" id="linkBtn" type="button" data-t="copyLink"></button></div>
+    <div class="row"><input type="text" id="linkOut" readonly aria-label="link" style="display:none"></div>
   </div>
 </div>
 
@@ -222,7 +224,8 @@ th:last-child,td:last-child{padding-right:10px}
 
 /* ---------- Vertalingen: alle teksten op één plek ---------- */
 var T = {
-  nl:{cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist of verlopen',errRepo:'repo niet gevonden of geen schrijfrecht',errNet:'geen verbinding',errOther:'fout',
+  nl:{syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
+      cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist of verlopen',errRepo:'repo niet gevonden of geen schrijfrecht',errNet:'geen verbinding',errOther:'fout',
       password:'Wachtwoord',adminPw:'Beheerwachtwoord',open:'Openen',wrongPw:'Onjuist wachtwoord',cancel:'Annuleren',history:'Geschiedenis',noHistory:'Nog geen afgesloten wedstrijden.',confirmDelMatch:'Deze wedstrijd verwijderen?',
       field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
       fairSwap:'Eerlijke wissel: {in} in ⇄ {out} uit',fairNone:'Eerlijke wissel: niet mogelijk',tagIn:'IN ▲',tagOut:'UIT ▼',
@@ -232,7 +235,8 @@ var T = {
       add:'Toevoegen',newPlayer:'Nieuwe speler',del:'Verwijderen',confirmDel:'{name} verwijderen?',yes:'Ja',no:'Nee',
       langBtn:'Taal',themeBtn:'Kleurthema',
       th_paars:'Paars-wit',th_blauw:'Blauw-wit',th_groen:'Groen-wit',th_rood:'Rood-wit',th_zwart:'Zwart-wit',th_donker:'Donker'},
-  de:{cloud:'Online-Speicher Verlauf',cloudRepo:'Privates Repo (Besitzer/Name)',cloudToken:'Zugangscode (Token)',cloudSave:'Speichern und testen',syncNow:'Synchronisieren',syncOk:'Online gespeichert',syncBusy:'Synchronisiere…',syncOff:'Nur auf diesem Gerät gespeichert',syncErr:'Nicht online gespeichert: ',errAuth:'Zugangscode falsch oder abgelaufen',errRepo:'Repo nicht gefunden oder kein Schreibrecht',errNet:'keine Verbindung',errOther:'Fehler',
+  de:{syncRead:'Online-Verlauf, nur lesen', copyLink:'Kopplungslink kopieren',copied:'Kopiert ✓',
+      cloud:'Online-Speicher Verlauf',cloudRepo:'Privates Repo (Besitzer/Name)',cloudToken:'Zugangscode (Token)',cloudSave:'Speichern und testen',syncNow:'Synchronisieren',syncOk:'Online gespeichert',syncBusy:'Synchronisiere…',syncOff:'Nur auf diesem Gerät gespeichert',syncErr:'Nicht online gespeichert: ',errAuth:'Zugangscode falsch oder abgelaufen',errRepo:'Repo nicht gefunden oder kein Schreibrecht',errNet:'keine Verbindung',errOther:'Fehler',
       password:'Passwort',adminPw:'Verwaltungspasswort',open:'Öffnen',wrongPw:'Falsches Passwort',cancel:'Abbrechen',history:'Verlauf',noHistory:'Noch keine beendeten Spiele.',confirmDelMatch:'Dieses Spiel löschen?',
       field:'Feld',bench:'Wechsel',absent:'Abwesend',tapHere:'tippen = hierhin',start:'Start',pause:'Pause',
       fairSwap:'Fairer Wechsel: {in} rein ⇄ {out} raus',fairNone:'Fairer Wechsel: nicht möglich',tagIn:'REIN ▲',tagOut:'RAUS ▼',
@@ -242,7 +246,8 @@ var T = {
       add:'Hinzufügen',newPlayer:'Neuer Spieler',del:'Löschen',confirmDel:'{name} löschen?',yes:'Ja',no:'Nein',
       langBtn:'Sprache',themeBtn:'Farbthema',
       th_paars:'Lila-Weiß',th_blauw:'Blau-Weiß',th_groen:'Grün-Weiß',th_rood:'Rot-Weiß',th_zwart:'Schwarz-Weiß',th_donker:'Dunkel'},
-  en:{cloud:'Online history storage',cloudRepo:'Private repo (owner/name)',cloudToken:'Access token',cloudSave:'Save and test',syncNow:'Sync',syncOk:'Saved online',syncBusy:'Syncing…',syncOff:'Saved on this device only',syncErr:'Not saved online: ',errAuth:'token wrong or expired',errRepo:'repo not found or no write access',errNet:'no connection',errOther:'error',
+  en:{syncRead:'Online history, read only', copyLink:'Copy setup link',copied:'Copied ✓',
+      cloud:'Online history storage',cloudRepo:'Private repo (owner/name)',cloudToken:'Access token',cloudSave:'Save and test',syncNow:'Sync',syncOk:'Saved online',syncBusy:'Syncing…',syncOff:'Saved on this device only',syncErr:'Not saved online: ',errAuth:'token wrong or expired',errRepo:'repo not found or no write access',errNet:'no connection',errOther:'error',
       password:'Password',adminPw:'Admin password',open:'Open',wrongPw:'Wrong password',cancel:'Cancel',history:'History',noHistory:'No finished matches yet.',confirmDelMatch:'Remove this match?',
       field:'Field',bench:'Subs',absent:'Absent',tapHere:'tap = move here',start:'Start',pause:'Pause',
       fairSwap:'Fair sub: {in} on ⇄ {out} off',fairNone:'Fair sub: not possible',tagIn:'ON ▲',tagOut:'OFF ▼',
@@ -252,7 +257,8 @@ var T = {
       add:'Add',newPlayer:'New player',del:'Remove',confirmDel:'Remove {name}?',yes:'Yes',no:'No',
       langBtn:'Language',themeBtn:'Colour theme',
       th_paars:'Purple-white',th_blauw:'Blue-white',th_groen:'Green-white',th_rood:'Red-white',th_zwart:'Black-white',th_donker:'Dark'},
-  fr:{cloud:'Stockage en ligne de l’historique',cloudRepo:'Dépôt privé (propriétaire/nom)',cloudToken:'Jeton d’accès',cloudSave:'Enregistrer et tester',syncNow:'Synchroniser',syncOk:'Enregistré en ligne',syncBusy:'Synchronisation…',syncOff:'Enregistré sur cet appareil uniquement',syncErr:'Non enregistré en ligne : ',errAuth:'jeton incorrect ou expiré',errRepo:'dépôt introuvable ou sans droit d’écriture',errNet:'pas de connexion',errOther:'erreur',
+  fr:{syncRead:'Historique en ligne, lecture seule', copyLink:'Copier le lien de liaison',copied:'Copié ✓',
+      cloud:'Stockage en ligne de l’historique',cloudRepo:'Dépôt privé (propriétaire/nom)',cloudToken:'Jeton d’accès',cloudSave:'Enregistrer et tester',syncNow:'Synchroniser',syncOk:'Enregistré en ligne',syncBusy:'Synchronisation…',syncOff:'Enregistré sur cet appareil uniquement',syncErr:'Non enregistré en ligne : ',errAuth:'jeton incorrect ou expiré',errRepo:'dépôt introuvable ou sans droit d’écriture',errNet:'pas de connexion',errOther:'erreur',
       password:'Mot de passe',adminPw:'Mot de passe de gestion',open:'Ouvrir',wrongPw:'Mot de passe incorrect',cancel:'Annuler',history:'Historique',noHistory:'Aucun match terminé pour l’instant.',confirmDelMatch:'Supprimer ce match ?',
       field:'Terrain',bench:'Remplaçants',absent:'Absents',tapHere:'toucher = ici',start:'Départ',pause:'Pause',
       fairSwap:'Changement équitable : {in} entre ⇄ {out} sort',fairNone:'Changement équitable : impossible',tagIn:'ENTRE ▲',tagOut:'SORT ▼',
@@ -262,7 +268,8 @@ var T = {
       add:'Ajouter',newPlayer:'Nouveau joueur',del:'Supprimer',confirmDel:'Supprimer {name} ?',yes:'Oui',no:'Non',
       langBtn:'Langue',themeBtn:'Thème de couleur',
       th_paars:'Violet-blanc',th_blauw:'Bleu-blanc',th_groen:'Vert-blanc',th_rood:'Rouge-blanc',th_zwart:'Noir-blanc',th_donker:'Sombre'},
-  pl:{cloud:'Historia online',cloudRepo:'Prywatne repozytorium (właściciel/nazwa)',cloudToken:'Token dostępu',cloudSave:'Zapisz i sprawdź',syncNow:'Synchronizuj',syncOk:'Zapisano online',syncBusy:'Synchronizacja…',syncOff:'Zapisano tylko na tym urządzeniu',syncErr:'Nie zapisano online: ',errAuth:'token błędny lub wygasł',errRepo:'nie znaleziono repozytorium lub brak prawa zapisu',errNet:'brak połączenia',errOther:'błąd',
+  pl:{syncRead:'Historia online, tylko odczyt', copyLink:'Kopiuj link konfiguracji',copied:'Skopiowano ✓',
+      cloud:'Historia online',cloudRepo:'Prywatne repozytorium (właściciel/nazwa)',cloudToken:'Token dostępu',cloudSave:'Zapisz i sprawdź',syncNow:'Synchronizuj',syncOk:'Zapisano online',syncBusy:'Synchronizacja…',syncOff:'Zapisano tylko na tym urządzeniu',syncErr:'Nie zapisano online: ',errAuth:'token błędny lub wygasł',errRepo:'nie znaleziono repozytorium lub brak prawa zapisu',errNet:'brak połączenia',errOther:'błąd',
       password:'Hasło',adminPw:'Hasło administratora',open:'Otwórz',wrongPw:'Błędne hasło',cancel:'Anuluj',history:'Historia',noHistory:'Brak zakończonych meczów.',confirmDelMatch:'Usunąć ten mecz?',
       field:'Boisko',bench:'Rezerwa',absent:'Nieobecni',tapHere:'dotknij = tutaj',start:'Start',pause:'Pauza',
       fairSwap:'Uczciwa zmiana: {in} wchodzi ⇄ {out} schodzi',fairNone:'Uczciwa zmiana: niemożliwa',tagIn:'WCHODZI ▲',tagOut:'SCHODZI ▼',
@@ -275,10 +282,10 @@ var T = {
 };
 var LANGS = ['nl','de','en','fr','pl'];
 var THEMES = ['paars','blauw','groen','rood','zwart','donker'];
-var START_NAMES = ['Speler 1','Speler 2','Speler 3','Speler 4','Speler 5','Speler 6','Speler 7','Speler 8'];
+var START_NAMES = ['Laith Alali','Mayghen Eloise','Owen Korte','Dane Kromosono','Julian Schuurmans','Davi Seip','Limaïro Sling','Matteo Dante Valente'];
 var KEY = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
 var KEY_OPEN = 'wisselcoach.open', KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
-var CLOUD_FILE = 'geschiedenis.json';
+var CLOUD_FILE = 'geschiedenis.json', CLOUD_REPO = 'jtenkate-sudo/wissel-data';
 var MAX_GAP = 10 * 60 * 1000;
 /* Wachtwoorden staan hier alleen als controlegetal, niet als leesbare tekst. */
 var H_APP = 'g6cnvjd599', H_ADMIN = '1nu08b2638q';
@@ -527,8 +534,9 @@ function clearMatch(){ zeroStats(S); lineup(S); sel = null; releaseWake(); save(
 function renderSettings(){
   $('teamInput').value = S.team;
   $('fsVal').textContent = S.fieldSize;
-  var cc = cloudCfg(); $('cloudRepo').value = cc ? cc.repo : ''; $('cloudToken').value = cc ? cc.token : '';
-  $('cloudRepo').placeholder = 'naam/wissel-data'; showSync();
+  var cc = cloudCfg(); $('cloudRepo').value = cc.repo; $('cloudToken').value = cc.token;
+  $('cloudRepo').placeholder = CLOUD_REPO; $('linkOut').style.display = 'none'; $('linkBtn').textContent = t('copyLink');
+  $('linkBtn').style.display = cc.token ? '' : 'none'; showSync();
   var list = $('plist'); list.textContent = '';
   S.players.forEach(function(p){
     var row = document.createElement('div'); row.className = 'row';
@@ -582,8 +590,9 @@ function loadHist(){
 /* ---------- Online opslag: geschiedenis als bestand in een besloten GitHub-repo ---------- */
 var syncState = 'off', syncErrKey = '', syncing = false, syncAgain = false;
 function cloudCfg(){
-  try { var c = JSON.parse(lsGet(KEY_CLOUD)); if (c && c.repo && c.token) return c; } catch(e){}
-  return null;
+  var c = null;
+  try { c = JSON.parse(lsGet(KEY_CLOUD)); } catch(e){ c = null; }
+  return {repo:(c && c.repo) || CLOUD_REPO, token:(c && c.token) || ''}; // zonder toegangscode: alleen lezen
 }
 function loadDel(){
   var d = null;
@@ -603,7 +612,7 @@ function b64dec(b64){
 function gh(cfg, method, body){
   return fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + CLOUD_FILE, {
     method:method, cache:'no-store',
-    headers:{'Authorization':'Bearer ' + cfg.token, 'Accept':'application/vnd.github+json'},
+    headers: cfg.token ? {'Authorization':'Bearer ' + cfg.token, 'Accept':'application/vnd.github+json'} : {'Accept':'application/vnd.github+json'},
     body: body ? JSON.stringify(body) : undefined
   });
 }
@@ -619,28 +628,29 @@ function mergeHist(remote){
   return {matches:out.slice(0, 200), deleted:del.slice(-500)};
 }
 function showSync(){
-  var txt = syncState === 'ok' ? '✓ ' + t('syncOk') : syncState === 'busy' ? t('syncBusy')
+  var txt = syncState === 'ok' ? '✓ ' + t('syncOk') : syncState === 'read' ? t('syncRead') : syncState === 'busy' ? t('syncBusy')
           : syncState === 'err' ? t('syncErr') + t(syncErrKey) : t('syncOff');
   var els = document.querySelectorAll('.syncline');
   for (var i=0;i<els.length;i++){ els[i].textContent = txt; els[i].classList.toggle('err', syncState === 'err'); }
-  $('syncBtn').style.display = cloudCfg() ? '' : 'none';
 }
 async function sync(){
   var cfg = cloudCfg();
-  if (!cfg) { syncState = 'off'; showSync(); return; }
   if (syncing) { syncAgain = true; return; }
   syncing = true; syncState = 'busy'; showSync();
+  var found = false;
   try {
     for (var attempt = 0; ; attempt++){
       var r = await gh(cfg, 'GET'), remote = {}, sha = null, remoteText = '';
       if (r.status === 200) {
+        found = true;
         var j = await r.json(); sha = j.sha; remoteText = b64dec(j.content || '');
         try { remote = JSON.parse(remoteText) || {}; } catch(e){ remote = {}; }
       }
-      else if (r.status === 401 || r.status === 403) throw new Error('errAuth');
+      else if (r.status === 401 || (r.status === 403 && cfg.token)) throw new Error('errAuth');
       else if (r.status !== 404) throw new Error('errOther');
       var m = mergeHist(remote);
       lsSet(KEY_HIST, JSON.stringify(m.matches)); lsSet(KEY_DEL, JSON.stringify(m.deleted));
+      if (!cfg.token) break; // alleen lezen: niets terugschrijven
       var text = JSON.stringify(m, null, 1);
       if (text === remoteText) break;
       var body = {message:'Geschiedenis bijgewerkt', content:b64enc(text)};
@@ -652,7 +662,7 @@ async function sync(){
       if (w.status === 404) throw new Error('errRepo');
       throw new Error('errOther');
     }
-    syncState = 'ok';
+    syncState = cfg.token ? 'ok' : found ? 'read' : 'off';
   } catch(e){
     syncState = 'err';
     syncErrKey = /^err(Auth|Repo|Other)$/.test(e.message) ? e.message : 'errNet';
@@ -662,12 +672,28 @@ async function sync(){
   showSync();
   if (syncAgain) { syncAgain = false; sync(); }
 }
+/* Koppellink: zet repo en toegangscode in het deel na # van de link, zodat een ander toestel niets hoeft over te typen. */
+function readLink(){
+  try {
+    var m = /^#koppel-([A-Za-z0-9_-]+)$/.exec(location.hash); if (!m) return;
+    var c = JSON.parse(b64dec(m[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (c && c.repo && c.token) lsSet(KEY_CLOUD, JSON.stringify({repo:String(c.repo), token:String(c.token)}));
+  } catch(e){}
+}
+function copyLink(){
+  var c = cloudCfg(); if (!c.token) return;
+  var url = location.href.split('#')[0] + '#koppel-' + b64enc(JSON.stringify(c)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var out = $('linkOut'); out.value = url; out.style.display = '';
+  try {
+    navigator.clipboard.writeText(url).then(function(){ $('linkBtn').textContent = t('copied'); }).catch(function(){ out.focus(); out.select(); });
+  } catch(e){ out.focus(); out.select(); }
+}
 function saveCloud(){
   var repo = $('cloudRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
   var token = $('cloudToken').value.trim();
   if (!repo && !token) { try { localStorage.removeItem(KEY_CLOUD); } catch(e){} }
   else lsSet(KEY_CLOUD, JSON.stringify({repo:repo, token:token}));
-  $('cloudRepo').value = repo;
+  $('cloudRepo').value = repo; $('linkBtn').style.display = cloudCfg().token ? '' : 'none';
   sync();
 }
 
@@ -765,6 +791,7 @@ $('lockForm').addEventListener('submit', function(e){
 $('histBtn').addEventListener('click', function(){ askHist = null; renderHist(); $('histSheet').classList.add('open'); sync(); });
 $('syncBtn').addEventListener('click', sync);
 $('cloudSave').addEventListener('click', saveCloud);
+$('linkBtn').addEventListener('click', copyLink);
 window.addEventListener('online', sync);
 $('closeHist').addEventListener('click', function(){ $('histSheet').classList.remove('open'); });
 $('histSheet').addEventListener('click', function(e){ if (e.target === $('histSheet')) $('histSheet').classList.remove('open'); });
@@ -817,6 +844,7 @@ if (lsGet(KEY_OPEN) !== H_APP) $('lock').classList.add('open');
 applyLang();
 render();
 if (S.running) requestWake();
+readLink();
 sync();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
 
