@@ -114,12 +114,31 @@ th:last-child,td:last-child{padding-right:10px}
 .panel h2{margin:0;font-size:18px;font-weight:700;flex:1}
 .row{display:flex;align-items:center;gap:6px}
 .panel label,.lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
-.panel input[type=text]{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid var(--tint);background:var(--card);padding:0 10px;font-size:16px}
+.panel input[type=text],.panel input[type=password]{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid var(--tint);background:var(--card);padding:0 10px;font-size:16px}
 .btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;background:var(--p);color:var(--on-p);font-weight:600}
 .btn.soft{background:var(--tint);color:var(--text)}
 .btn.warn{background:#b91c1c;color:#fff}
 .plist{display:flex;flex-direction:column;gap:6px}
 .ask-txt{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet.top{z-index:30;align-items:center;padding:16px}
+.sheet.top .panel{border-radius:14px}
+.err{color:#b91c1c;font-weight:600;font-size:13px;min-height:16px}
+:root[data-kleur="donker"] .err{color:#fca5a5}
+.lock{position:fixed;inset:0;z-index:50;background:var(--p);display:none;align-items:center;justify-content:center;padding:20px}
+.lock.open{display:flex}
+.lockbox{background:var(--bg);border-radius:14px;padding:18px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
+.lockbox h1{margin:0;font-size:22px;font-weight:700}
+.lockbox label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.lockbox input{min-height:44px;border-radius:12px;border:2px solid var(--tint);background:var(--card);padding:0 10px;font-size:16px;width:100%}
+.act.wide{grid-column:1/-1}
+.hitem{background:var(--card);border-radius:13px;overflow:hidden}
+.hitem summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:600;cursor:pointer;list-style:none}
+.hitem summary::-webkit-details-marker{display:none}
+.hitem summary .when{flex:1;min-width:0}
+.hitem summary .sub{display:block;font-weight:400;font-size:12px;opacity:.75}
+.hitem table{border-radius:0}
+.hitem .row{padding:6px 8px}
+.empty-msg{opacity:.7;padding:10px 2px}
 .fs{font-size:20px;font-weight:700;min-width:32px;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -144,6 +163,7 @@ th:last-child,td:last-child{padding-right:10px}
   <div class="acts">
     <button class="act" id="endBtn" type="button"></button>
     <button class="act" id="clearBtn" type="button"></button>
+    <button class="act wide" id="histBtn" type="button" data-t="history"></button>
   </div>
 </main>
 
@@ -160,13 +180,40 @@ th:last-child,td:last-child{padding-right:10px}
   </div>
 </div>
 
+<div class="sheet" id="histSheet">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="histTitle">
+    <div class="row"><h2 id="histTitle" data-t="history"></h2><button class="btn" id="closeHist" type="button" data-t="close"></button></div>
+    <div class="plist" id="hlist"></div>
+  </div>
+</div>
+
+<div class="sheet top" id="pwSheet">
+  <form class="panel" id="pwForm" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <h2 id="pwTitle" data-t="adminPw"></h2>
+    <div class="row"><input type="password" id="pwInput" autocomplete="off" autocapitalize="off" aria-labelledby="pwTitle"></div>
+    <div class="err" id="pwErr"></div>
+    <div class="row"><button class="btn soft" id="pwCancel" type="button" data-t="cancel"></button><span style="flex:1"></span><button class="btn" type="submit" data-t="open"></button></div>
+  </form>
+</div>
+
+<div class="lock" id="lock">
+  <form class="lockbox" id="lockForm">
+    <h1>Wisselcoach</h1>
+    <label for="lockPw" data-t="password"></label>
+    <input type="password" id="lockPw" autocomplete="off" autocapitalize="off">
+    <div class="err" id="lockErr"></div>
+    <button class="btn" type="submit" data-t="open"></button>
+  </form>
+</div>
+
 <script>
 (function(){
 'use strict';
 
 /* ---------- Vertalingen: alle teksten op één plek ---------- */
 var T = {
-  nl:{field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
+  nl:{password:'Wachtwoord',adminPw:'Beheerwachtwoord',open:'Openen',wrongPw:'Onjuist wachtwoord',cancel:'Annuleren',history:'Geschiedenis',noHistory:'Nog geen afgesloten wedstrijden.',confirmDelMatch:'Deze wedstrijd verwijderen?',
+      field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
       fairSwap:'Eerlijke wissel: {in} in ⇄ {out} uit',fairNone:'Eerlijke wissel: niet mogelijk',tagIn:'IN ▲',tagOut:'UIT ▼',
       thPlayer:'Speler',thField:'Veld',thSubs:'Wissel ×',thBench:'Bank',
       endMatch:'Wedstrijd afsluiten',clearMatch:'Wedstrijd wissen',confirmTap:'Zeker? Tik nogmaals',
@@ -174,7 +221,8 @@ var T = {
       add:'Toevoegen',newPlayer:'Nieuwe speler',del:'Verwijderen',confirmDel:'{name} verwijderen?',yes:'Ja',no:'Nee',
       langBtn:'Taal',themeBtn:'Kleurthema',
       th_paars:'Paars-wit',th_blauw:'Blauw-wit',th_groen:'Groen-wit',th_rood:'Rood-wit',th_zwart:'Zwart-wit',th_donker:'Donker'},
-  de:{field:'Feld',bench:'Wechsel',absent:'Abwesend',tapHere:'tippen = hierhin',start:'Start',pause:'Pause',
+  de:{password:'Passwort',adminPw:'Verwaltungspasswort',open:'Öffnen',wrongPw:'Falsches Passwort',cancel:'Abbrechen',history:'Verlauf',noHistory:'Noch keine beendeten Spiele.',confirmDelMatch:'Dieses Spiel löschen?',
+      field:'Feld',bench:'Wechsel',absent:'Abwesend',tapHere:'tippen = hierhin',start:'Start',pause:'Pause',
       fairSwap:'Fairer Wechsel: {in} rein ⇄ {out} raus',fairNone:'Fairer Wechsel: nicht möglich',tagIn:'REIN ▲',tagOut:'RAUS ▼',
       thPlayer:'Spieler',thField:'Feld',thSubs:'Wechsel ×',thBench:'Bank',
       endMatch:'Spiel beenden',clearMatch:'Spiel löschen',confirmTap:'Sicher? Nochmal tippen',
@@ -182,7 +230,8 @@ var T = {
       add:'Hinzufügen',newPlayer:'Neuer Spieler',del:'Löschen',confirmDel:'{name} löschen?',yes:'Ja',no:'Nein',
       langBtn:'Sprache',themeBtn:'Farbthema',
       th_paars:'Lila-Weiß',th_blauw:'Blau-Weiß',th_groen:'Grün-Weiß',th_rood:'Rot-Weiß',th_zwart:'Schwarz-Weiß',th_donker:'Dunkel'},
-  en:{field:'Field',bench:'Subs',absent:'Absent',tapHere:'tap = move here',start:'Start',pause:'Pause',
+  en:{password:'Password',adminPw:'Admin password',open:'Open',wrongPw:'Wrong password',cancel:'Cancel',history:'History',noHistory:'No finished matches yet.',confirmDelMatch:'Remove this match?',
+      field:'Field',bench:'Subs',absent:'Absent',tapHere:'tap = move here',start:'Start',pause:'Pause',
       fairSwap:'Fair sub: {in} on ⇄ {out} off',fairNone:'Fair sub: not possible',tagIn:'ON ▲',tagOut:'OFF ▼',
       thPlayer:'Player',thField:'Field',thSubs:'Subbed ×',thBench:'Bench',
       endMatch:'Finish match',clearMatch:'Clear match',confirmTap:'Sure? Tap again',
@@ -190,7 +239,8 @@ var T = {
       add:'Add',newPlayer:'New player',del:'Remove',confirmDel:'Remove {name}?',yes:'Yes',no:'No',
       langBtn:'Language',themeBtn:'Colour theme',
       th_paars:'Purple-white',th_blauw:'Blue-white',th_groen:'Green-white',th_rood:'Red-white',th_zwart:'Black-white',th_donker:'Dark'},
-  fr:{field:'Terrain',bench:'Remplaçants',absent:'Absents',tapHere:'toucher = ici',start:'Départ',pause:'Pause',
+  fr:{password:'Mot de passe',adminPw:'Mot de passe de gestion',open:'Ouvrir',wrongPw:'Mot de passe incorrect',cancel:'Annuler',history:'Historique',noHistory:'Aucun match terminé pour l’instant.',confirmDelMatch:'Supprimer ce match ?',
+      field:'Terrain',bench:'Remplaçants',absent:'Absents',tapHere:'toucher = ici',start:'Départ',pause:'Pause',
       fairSwap:'Changement équitable : {in} entre ⇄ {out} sort',fairNone:'Changement équitable : impossible',tagIn:'ENTRE ▲',tagOut:'SORT ▼',
       thPlayer:'Joueur',thField:'Terrain',thSubs:'Rempl. ×',thBench:'Banc',
       endMatch:'Terminer le match',clearMatch:'Effacer le match',confirmTap:'Sûr ? Touchez encore',
@@ -198,7 +248,8 @@ var T = {
       add:'Ajouter',newPlayer:'Nouveau joueur',del:'Supprimer',confirmDel:'Supprimer {name} ?',yes:'Oui',no:'Non',
       langBtn:'Langue',themeBtn:'Thème de couleur',
       th_paars:'Violet-blanc',th_blauw:'Bleu-blanc',th_groen:'Vert-blanc',th_rood:'Rouge-blanc',th_zwart:'Noir-blanc',th_donker:'Sombre'},
-  pl:{field:'Boisko',bench:'Rezerwa',absent:'Nieobecni',tapHere:'dotknij = tutaj',start:'Start',pause:'Pauza',
+  pl:{password:'Hasło',adminPw:'Hasło administratora',open:'Otwórz',wrongPw:'Błędne hasło',cancel:'Anuluj',history:'Historia',noHistory:'Brak zakończonych meczów.',confirmDelMatch:'Usunąć ten mecz?',
+      field:'Boisko',bench:'Rezerwa',absent:'Nieobecni',tapHere:'dotknij = tutaj',start:'Start',pause:'Pauza',
       fairSwap:'Uczciwa zmiana: {in} wchodzi ⇄ {out} schodzi',fairNone:'Uczciwa zmiana: niemożliwa',tagIn:'WCHODZI ▲',tagOut:'SCHODZI ▼',
       thPlayer:'Zawodnik',thField:'Boisko',thSubs:'Zmiany ×',thBench:'Ławka',
       endMatch:'Zakończ mecz',clearMatch:'Wyczyść mecz',confirmTap:'Na pewno? Dotknij ponownie',
@@ -211,7 +262,17 @@ var LANGS = ['nl','de','en','fr','pl'];
 var THEMES = ['paars','blauw','groen','rood','zwart','donker'];
 var START_NAMES = ['Speler 1','Speler 2','Speler 3','Speler 4','Speler 5','Speler 6','Speler 7','Speler 8'];
 var KEY = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
+var KEY_OPEN = 'wisselcoach.open', KEY_HIST = 'wisselcoach.hist';
 var MAX_GAP = 10 * 60 * 1000;
+/* Wachtwoorden staan hier alleen als controlegetal, niet als leesbare tekst. */
+var H_APP = 'g6cnvjd599', H_ADMIN = '1nu08b2638q';
+function hash(str){
+  var h1 = 0xdeadbeef ^ 7, h2 = 0x41c6ce57 ^ 7;
+  for (var i=0, ch; i<str.length; i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
 
 function $(id){ return document.getElementById(id); }
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
@@ -409,6 +470,7 @@ function applyLang(){
   applyTheme();
   resetConfirm($('endBtn')); resetConfirm($('clearBtn'));
   if ($('sheet').classList.contains('open')) renderSettings();
+  if ($('histSheet').classList.contains('open')) renderHist();
 }
 function applyTheme(){
   document.documentElement.dataset.kleur = theme;
@@ -432,7 +494,15 @@ function twoTap(btn, labelKey, action){
   });
 }
 /* Afsluiten: nieuwe wedstrijd, opstelling blijft staan. Wissen: alles op nul en terug naar de startopstelling. */
-function endMatch(){ zeroStats(S); S.players.forEach(function(p){ p.stintMs = 0; }); sel = null; releaseWake(); save(); render(); }
+function endMatch(){
+  tick();
+  if (S.clockMs > 0) {
+    var h = loadHist();
+    h.unshift({id:Date.now(), date:Date.now(), team:S.team, clockMs:S.clockMs,
+      players:S.players.map(function(p){ return {name:p.name, fieldMs:p.fieldMs, benchMs:p.benchMs, benchCount:p.benchCount}; })});
+    lsSet(KEY_HIST, JSON.stringify(h.slice(0, 60)));
+  }
+  zeroStats(S); S.players.forEach(function(p){ p.stintMs = 0; }); sel = null; releaseWake(); save(); render(); }
 function clearMatch(){ zeroStats(S); lineup(S); sel = null; releaseWake(); save(); render(); }
 
 /* ---------- Instellingen ---------- */
@@ -473,6 +543,61 @@ function setFieldSize(n){
   sel = null; save(); renderSettings(); render();
 }
 
+/* ---------- Wachtwoorden ---------- */
+var adminUntil = 0, pwCb = null;
+function needAdmin(fn){
+  if (Date.now() < adminUntil) { fn(); return; }
+  pwCb = fn; $('pwInput').value = ''; $('pwErr').textContent = '';
+  $('pwSheet').classList.add('open'); $('pwInput').focus();
+}
+function closePw(){ $('pwSheet').classList.remove('open'); pwCb = null; }
+
+/* ---------- Geschiedenis ---------- */
+var askHist = null;
+function loadHist(){
+  var h = null;
+  try { h = JSON.parse(lsGet(KEY_HIST)); } catch(e){ h = null; }
+  return Array.isArray(h) ? h : [];
+}
+function renderHist(){
+  var list = $('hlist'), h = loadHist(); list.textContent = '';
+  if (!h.length) { var m = document.createElement('div'); m.className = 'empty-msg'; m.textContent = t('noHistory'); list.appendChild(m); return; }
+  h.forEach(function(g){
+    var d = document.createElement('details'); d.className = 'hitem'; if (askHist === g.id) d.open = true;
+    var sm = document.createElement('summary');
+    var w = document.createElement('span'); w.className = 'when';
+    var dt = new Date(g.date), ds = '';
+    try { ds = dt.toLocaleDateString(lang, {weekday:'short', day:'numeric', month:'short', year:'numeric'}) + ' ' + dt.toLocaleTimeString(lang, {hour:'2-digit', minute:'2-digit'}); }
+    catch(e){ ds = dt.toISOString().slice(0,16).replace('T',' '); }
+    w.textContent = ds;
+    var sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = g.team; w.appendChild(sub);
+    var dur = document.createElement('span'); dur.className = 'num'; dur.textContent = fmt(g.clockMs);
+    sm.appendChild(w); sm.appendChild(dur); d.appendChild(sm);
+    var tb = document.createElement('table'), hr = tb.createTHead().insertRow();
+    [t('thPlayer'), '%', t('thField'), t('thSubs'), t('thBench')].forEach(function(x){ var th = document.createElement('th'); th.textContent = x; hr.appendChild(th); });
+    var body = tb.createTBody();
+    g.players.forEach(function(p){
+      var r = body.insertRow();
+      if (p.fieldMs + p.benchMs === 0) r.className = 'dim';
+      [p.name, pct(p), fmt(p.fieldMs), String(p.benchCount), fmt(p.benchMs)].forEach(function(x){ r.insertCell().textContent = x; });
+    });
+    d.appendChild(tb);
+    var row = document.createElement('div'); row.className = 'row';
+    if (askHist === g.id) {
+      var q = document.createElement('span'); q.className = 'ask-txt'; q.textContent = t('confirmDelMatch');
+      var y = document.createElement('button'); y.type = 'button'; y.className = 'btn warn'; y.textContent = t('yes'); y.dataset.hyes = g.id;
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'btn soft'; n.textContent = t('no'); n.dataset.hno = g.id;
+      row.appendChild(q); row.appendChild(y); row.appendChild(n);
+    } else {
+      var sp = document.createElement('span'); sp.style.flex = '1';
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn soft'; del.textContent = t('del'); del.dataset.hdel = g.id;
+      row.appendChild(sp); row.appendChild(del);
+    }
+    d.appendChild(row);
+    list.appendChild(d);
+  });
+}
+
 /* ---------- Scherm aan houden ---------- */
 var wake = null;
 function requestWake(){
@@ -509,7 +634,35 @@ $('langBtn').addEventListener('click', function(){
 $('themeBtn').addEventListener('click', function(){
   theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; lsSet(KEY_THEME, theme); applyTheme();
 });
-$('gear').addEventListener('click', function(){ askDel = null; renderSettings(); $('sheet').classList.add('open'); });
+$('gear').addEventListener('click', function(){
+  needAdmin(function(){ askDel = null; renderSettings(); $('sheet').classList.add('open'); });
+});
+$('pwForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (hash('wc|' + $('pwInput').value.trim()) === H_ADMIN) {
+    adminUntil = Date.now() + 5 * 60 * 1000;
+    var fn = pwCb; closePw(); if (fn) fn();
+  } else { $('pwErr').textContent = t('wrongPw'); $('pwInput').value = ''; $('pwInput').focus(); }
+});
+$('pwCancel').addEventListener('click', closePw);
+$('lockForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (hash('wc|' + $('lockPw').value.trim()) === H_APP) { lsSet(KEY_OPEN, H_APP); $('lock').classList.remove('open'); $('lockPw').value = ''; }
+  else { $('lockErr').textContent = t('wrongPw'); $('lockPw').value = ''; $('lockPw').focus(); }
+});
+$('histBtn').addEventListener('click', function(){ askHist = null; renderHist(); $('histSheet').classList.add('open'); });
+$('closeHist').addEventListener('click', function(){ $('histSheet').classList.remove('open'); });
+$('histSheet').addEventListener('click', function(e){ if (e.target === $('histSheet')) $('histSheet').classList.remove('open'); });
+$('hlist').addEventListener('click', function(e){
+  var d = e.target.dataset;
+  if (d.hdel) { var id = Number(d.hdel); needAdmin(function(){ askHist = id; renderHist(); }); }
+  else if (d.hno) { askHist = null; renderHist(); }
+  else if (d.hyes) {
+    var del = Number(d.hyes);
+    lsSet(KEY_HIST, JSON.stringify(loadHist().filter(function(g){ return g.id !== del; })));
+    askHist = null; renderHist();
+  }
+});
 $('closeSet').addEventListener('click', function(){ $('sheet').classList.remove('open'); });
 $('sheet').addEventListener('click', function(e){ if (e.target === $('sheet')) $('sheet').classList.remove('open'); });
 $('teamInput').addEventListener('input', function(){ S.team = this.value.trim() || 'Team'; save(); $('team').textContent = S.team; });
@@ -544,6 +697,7 @@ document.addEventListener('visibilitychange', function(){
 });
 window.addEventListener('pagehide', function(){ tick(); save(); });
 
+if (lsGet(KEY_OPEN) !== H_APP) $('lock').classList.add('open');
 applyLang();
 render();
 if (S.running) requestWake();
