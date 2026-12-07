@@ -179,8 +179,6 @@ th:last-child,td:last-child{padding-right:10px}
     <div class="plist" id="plist"></div>
     <div class="row"><input type="text" id="newName" maxlength="40" autocomplete="off"><button class="btn" id="addBtn" type="button" data-t="add"></button></div>
     <div class="lbl" data-t="cloud"></div>
-    <label for="cloudRepo" data-t="cloudRepo"></label>
-    <div class="row"><input type="text" id="cloudRepo" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <label for="cloudToken" data-t="cloudToken"></label>
     <div class="row"><input type="password" id="cloudToken" autocomplete="off" autocapitalize="off"></div>
     <div class="row"><span class="syncline"></span><button class="btn" id="cloudSave" type="button" data-t="cloudSave"></button></div>
@@ -223,7 +221,7 @@ th:last-child,td:last-child{padding-right:10px}
 /* ---------- Vertalingen: alle teksten op één plek ---------- */
 var T = {
   nl:{syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
-      cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist of verlopen',errRepo:'repo niet gevonden of geen schrijfrecht',errNet:'geen verbinding',errOther:'fout',
+      cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist, verlopen of zonder schrijfrecht',errRepo:'deze toegangscode mag niet schrijven in wissel-data',errNet:'geen verbinding',errOther:'fout',
       password:'Wachtwoord',adminPw:'Beheerwachtwoord',open:'Openen',wrongPw:'Onjuist wachtwoord',cancel:'Annuleren',history:'Geschiedenis',noHistory:'Nog geen afgesloten wedstrijden.',confirmDelMatch:'Deze wedstrijd verwijderen?',
       field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
       fairSwap:'Eerlijke wissel: {in} in ⇄ {out} uit',fairNone:'Eerlijke wissel: niet mogelijk',tagIn:'IN ▲',tagOut:'UIT ▼',
@@ -522,8 +520,8 @@ function clearMatch(){ zeroStats(S); lineup(S); sel = null; releaseWake(); save(
 function renderSettings(){
   $('teamInput').value = S.team;
   $('fsVal').textContent = S.fieldSize;
-  var cc = cloudCfg(); $('cloudRepo').value = cc.repo; $('cloudToken').value = cc.token;
-  $('cloudRepo').placeholder = CLOUD_REPO; $('linkOut').style.display = 'none'; $('linkBtn').textContent = t('copyLink');
+  var cc = cloudCfg(); $('cloudToken').value = cc.token;
+  $('linkOut').style.display = 'none'; $('linkBtn').textContent = t('copyLink');
   $('linkBtn').style.display = cc.token ? '' : 'none'; showSync();
   var list = $('plist'); list.textContent = '';
   S.players.forEach(function(p){
@@ -580,7 +578,7 @@ var syncState = 'off', syncErrKey = '', syncing = false, syncAgain = false;
 function cloudCfg(){
   var c = null;
   try { c = JSON.parse(lsGet(KEY_CLOUD)); } catch(e){ c = null; }
-  return {repo:(c && c.repo) || CLOUD_REPO, token:(c && c.token) || ''}; // zonder toegangscode: alleen lezen
+  return {repo:CLOUD_REPO, token:(c && c.token) || ''}; // repo ligt vast // zonder toegangscode: alleen lezen
 }
 function loadDel(){
   var d = null;
@@ -665,23 +663,22 @@ function readLink(){
   try {
     var m = /^#koppel-([A-Za-z0-9_-]+)$/.exec(location.hash); if (!m) return;
     var c = JSON.parse(b64dec(m[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (c && c.repo && c.token) lsSet(KEY_CLOUD, JSON.stringify({repo:String(c.repo), token:String(c.token)}));
+    if (c && c.token) lsSet(KEY_CLOUD, JSON.stringify({token:String(c.token)}));
   } catch(e){}
 }
 function copyLink(){
   var c = cloudCfg(); if (!c.token) return;
-  var url = location.href.split('#')[0] + '#koppel-' + b64enc(JSON.stringify(c)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var url = location.href.split('#')[0] + '#koppel-' + b64enc(JSON.stringify({token:c.token})).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   var out = $('linkOut'); out.value = url; out.style.display = '';
   try {
     navigator.clipboard.writeText(url).then(function(){ $('linkBtn').textContent = t('copied'); }).catch(function(){ out.focus(); out.select(); });
   } catch(e){ out.focus(); out.select(); }
 }
 function saveCloud(){
-  var repo = $('cloudRepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
   var token = $('cloudToken').value.trim();
-  if (!repo && !token) { try { localStorage.removeItem(KEY_CLOUD); } catch(e){} }
-  else lsSet(KEY_CLOUD, JSON.stringify({repo:repo, token:token}));
-  $('cloudRepo').value = repo; $('linkBtn').style.display = cloudCfg().token ? '' : 'none';
+  if (!token) { try { localStorage.removeItem(KEY_CLOUD); } catch(e){} }
+  else lsSet(KEY_CLOUD, JSON.stringify({token:token}));
+  $('linkBtn').style.display = token ? '' : 'none';
   sync();
 }
 
