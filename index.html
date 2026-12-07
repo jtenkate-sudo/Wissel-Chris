@@ -18,7 +18,7 @@
   --card:#ffffff; --bench-fg:#5b2d91; --on-p:#ffffff;
   --grey:#d9d6de; --grey-fg:#5c5866; --line:rgba(0,0,0,.08);
   --bar:rgba(91,45,145,.93);
-  --mark:#facc15;
+  --mark:#facc15; --ink:#2e1065;
   --font:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
@@ -49,6 +49,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-o
 .go{min-height:44px;min-width:76px;padding:0 12px;border-radius:12px;background:#fff;color:var(--p);font-weight:700;font-size:16px}
 :root[data-kleur="donker"] .go{color:#5b2d91}
 .go.on{background:var(--mark);color:#3b2a00}
+.go:disabled{opacity:.6}
+.star{min-width:44px}
+.star.on{background:var(--mark);color:#3b2a00}
 .ico{min-height:44px;min-width:40px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:13px;
   display:flex;align-items:center;justify-content:center}
 .ico svg{width:20px;height:20px}
@@ -58,7 +61,9 @@ main{padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-
   display:flex;flex-direction:column;gap:7px;max-width:520px;margin:0 auto}
 
 /* 2. Eerlijke wissel */
-.fair{min-height:44px;width:100%;padding:6px 12px;border-radius:13px;background:var(--p2);color:#fff;font-weight:600;font-size:15px}
+.fair{min-height:50px;width:100%;padding:5px 10px;border-radius:13px;background:var(--tint);color:var(--text);font-weight:600;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}
+.fair.open{background:var(--p2);color:#fff}
+.fair.now{background:var(--mark);color:#3b2a00;font-weight:700}
 .fair:disabled{background:var(--grey);color:var(--grey-fg);cursor:default}
 
 /* 3. Vakken */
@@ -84,6 +89,10 @@ main{padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-
 .card.mark .tag{display:block}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 1px var(--mark)}50%{box-shadow:0 0 0 5px rgba(250,204,21,.45)}}
 @media (prefers-reduced-motion:reduce){.card.mark{animation:none;box-shadow:0 0 0 3px var(--mark)}}
+.z-keeper{display:flex;align-items:center;gap:6px;padding:6px}
+.z-keeper .zhead{flex:2;min-height:48px}
+.z-keeper .cards{flex:1;grid-template-columns:1fr;min-width:0}
+.z-keeper .card{background:var(--ink);color:#fff;border-color:var(--ink)}
 .z-absent{background:transparent;border:2px dashed var(--grey);padding:0 4px 4px}
 .z-absent.empty{padding-bottom:0}
 .z-absent.empty .zhead{opacity:.45}
@@ -93,7 +102,7 @@ main{padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-
 
 /* 5. Tabel */
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:13px;overflow:hidden;font-size:13px}
-th,td{padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:4px 4px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;background:var(--tint)}
 th:first-child,td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;padding-left:10px}
 td{border-top:1px solid var(--line)}
@@ -152,12 +161,13 @@ body.viewer .team{font-size:18px;opacity:1}
 </header>
 
 <main id="main">
-  <button class="fair" id="fair" type="button" disabled></button>
+  <button class="fair" id="fair" type="button"></button>
+  <section class="zone z-keeper" data-zone="keeper"><button class="zhead" type="button" data-head="keeper"><span data-t="keeper"></span><span class="hint" data-t="tapHere"></span></button><div class="cards" id="c-keeper"></div></section>
   <section class="zone z-field" data-zone="field"><button class="zhead" type="button" data-head="field"><span><span data-t="field"></span><span class="n" id="n-field"></span></span><span class="hint" data-t="tapHere"></span></button><div class="cards" id="c-field"></div></section>
   <section class="zone z-bench" data-zone="bench"><button class="zhead" type="button" data-head="bench"><span><span data-t="bench"></span><span class="n" id="n-bench"></span></span><span class="hint" data-t="tapHere"></span></button><div class="cards" id="c-bench"></div></section>
   <section class="zone z-absent" data-zone="absent"><button class="zhead" type="button" data-head="absent"><span><span data-t="absent"></span><span class="n" id="n-absent"></span></span><span class="hint" data-t="tapHere"></span></button><div class="cards" id="c-absent"></div></section>
   <table>
-    <thead><tr><th data-t="thPlayer"></th><th>%</th><th data-t="thField"></th><th data-t="thSubs"></th><th data-t="thBench"></th></tr></thead>
+    <thead><tr><th data-t="thPlayer"></th><th>%</th><th data-t="thField"></th><th data-t="thKeeper"></th><th data-t="thSubs"></th><th data-t="thBench"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <section id="viewer">
@@ -179,6 +189,8 @@ body.viewer .team{font-size:18px;opacity:1}
     <div class="row"><input type="text" id="teamInput" maxlength="30" autocomplete="off"></div>
     <div class="lbl" data-t="fieldSize"></div>
     <div class="row"><button class="btn soft" id="fsMin" type="button" aria-label="−">−</button><span class="fs" id="fsVal"></span><button class="btn soft" id="fsPlus" type="button" aria-label="+">+</button></div>
+    <div class="lbl" data-t="halfLen"></div>
+    <div class="row"><button class="btn soft" id="hmMin" type="button" aria-label="−">−</button><span class="fs" id="hmVal"></span><button class="btn soft" id="hmPlus" type="button" aria-label="+">+</button></div>
     <div class="lbl" data-t="players"></div>
     <div class="plist" id="plist"></div>
     <div class="row"><input type="text" id="newName" maxlength="40" autocomplete="off"><button class="btn" id="addBtn" type="button" data-t="add"></button></div>
@@ -215,58 +227,63 @@ body.viewer .team{font-size:18px;opacity:1}
 
 /* ---------- Vertalingen: alle teksten op één plek ---------- */
 var T = {
-  nl:{logout:'Afmelden als beheerder',login:'Aanmelden als beheerder', syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
+  nl:{keeper:'Keeper',tooFew:'Te weinig spelers',swapNow:'WISSEL NU',swapIn:'IN',swapOut:'UIT',noSwap:'Geen wissel nodig · volgende ronde {t}',noMore:'Geen wissel meer nodig',secondHalf:'2e helft',end:'Einde',thKeeper:'Keeper',halfLen:'Helftlengte (minuten)',strong:'Sterk',endMatch:'Nieuwe wedstrijd',fieldSize:'Aantal veldspelers (zonder keeper)',
+      logout:'Afmelden als beheerder',login:'Aanmelden als beheerder', syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
       cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist, verlopen of zonder schrijfrecht',errRepo:'deze toegangscode mag niet schrijven in wissel-data',errNet:'geen verbinding',errOther:'fout',
       password:'Wachtwoord',adminPw:'Beheerwachtwoord',open:'Openen',wrongPw:'Onjuist wachtwoord',cancel:'Annuleren',history:'Geschiedenis',noHistory:'Nog geen afgesloten wedstrijden.',confirmDelMatch:'Deze wedstrijd verwijderen?',
       field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
-      fairSwap:'Eerlijke wissel: {in} in ⇄ {out} uit',fairNone:'Eerlijke wissel: niet mogelijk',tagIn:'IN ▲',tagOut:'UIT ▼',
+      tagIn:'IN ▲',tagOut:'UIT ▼',
       thPlayer:'Speler',thField:'Veld',thSubs:'Wissel ×',thBench:'Bank',
-      endMatch:'Wedstrijd afsluiten',clearMatch:'Wedstrijd wissen',confirmTap:'Zeker? Tik nogmaals',
-      settings:'Instellingen',close:'Sluiten',teamName:'Teamnaam',fieldSize:'Aantal spelers in het veld',players:'Spelers',
+      clearMatch:'Wedstrijd wissen',confirmTap:'Zeker? Tik nogmaals',
+      settings:'Instellingen',close:'Sluiten',teamName:'Teamnaam',players:'Spelers',
       add:'Toevoegen',newPlayer:'Nieuwe speler',del:'Verwijderen',confirmDel:'{name} verwijderen?',yes:'Ja',no:'Nee',
       langBtn:'Taal',themeBtn:'Kleurthema',
       th_paars:'Paars-wit',th_blauw:'Blauw-wit',th_groen:'Groen-wit',th_rood:'Rood-wit',th_zwart:'Zwart-wit',th_donker:'Donker'},
-  de:{logout:'Als Verwalter abmelden',login:'Als Verwalter anmelden', syncRead:'Online-Verlauf, nur lesen', copyLink:'Kopplungslink kopieren',copied:'Kopiert ✓',
+  de:{keeper:'Torwart',tooFew:'Zu wenig Spieler',swapNow:'JETZT WECHSELN',swapIn:'REIN',swapOut:'RAUS',noSwap:'Kein Wechsel nötig · nächste Runde {t}',noMore:'Kein Wechsel mehr nötig',secondHalf:'2. Halbzeit',end:'Ende',thKeeper:'Tor',halfLen:'Halbzeitlänge (Minuten)',strong:'Stark',endMatch:'Neues Spiel',fieldSize:'Anzahl Feldspieler (ohne Torwart)',
+      logout:'Als Verwalter abmelden',login:'Als Verwalter anmelden', syncRead:'Online-Verlauf, nur lesen', copyLink:'Kopplungslink kopieren',copied:'Kopiert ✓',
       cloud:'Online-Speicher Verlauf',cloudRepo:'Privates Repo (Besitzer/Name)',cloudToken:'Zugangscode (Token)',cloudSave:'Speichern und testen',syncNow:'Synchronisieren',syncOk:'Online gespeichert',syncBusy:'Synchronisiere…',syncOff:'Nur auf diesem Gerät gespeichert',syncErr:'Nicht online gespeichert: ',errAuth:'Zugangscode falsch oder abgelaufen',errRepo:'Repo nicht gefunden oder kein Schreibrecht',errNet:'keine Verbindung',errOther:'Fehler',
       password:'Passwort',adminPw:'Verwaltungspasswort',open:'Öffnen',wrongPw:'Falsches Passwort',cancel:'Abbrechen',history:'Verlauf',noHistory:'Noch keine beendeten Spiele.',confirmDelMatch:'Dieses Spiel löschen?',
       field:'Feld',bench:'Wechsel',absent:'Abwesend',tapHere:'tippen = hierhin',start:'Start',pause:'Pause',
-      fairSwap:'Fairer Wechsel: {in} rein ⇄ {out} raus',fairNone:'Fairer Wechsel: nicht möglich',tagIn:'REIN ▲',tagOut:'RAUS ▼',
+      tagIn:'REIN ▲',tagOut:'RAUS ▼',
       thPlayer:'Spieler',thField:'Feld',thSubs:'Wechsel ×',thBench:'Bank',
-      endMatch:'Spiel beenden',clearMatch:'Spiel löschen',confirmTap:'Sicher? Nochmal tippen',
-      settings:'Einstellungen',close:'Schließen',teamName:'Teamname',fieldSize:'Anzahl Spieler auf dem Feld',players:'Spieler',
+      clearMatch:'Spiel löschen',confirmTap:'Sicher? Nochmal tippen',
+      settings:'Einstellungen',close:'Schließen',teamName:'Teamname',players:'Spieler',
       add:'Hinzufügen',newPlayer:'Neuer Spieler',del:'Löschen',confirmDel:'{name} löschen?',yes:'Ja',no:'Nein',
       langBtn:'Sprache',themeBtn:'Farbthema',
       th_paars:'Lila-Weiß',th_blauw:'Blau-Weiß',th_groen:'Grün-Weiß',th_rood:'Rot-Weiß',th_zwart:'Schwarz-Weiß',th_donker:'Dunkel'},
-  en:{logout:'Sign out as admin',login:'Sign in as admin', syncRead:'Online history, read only', copyLink:'Copy setup link',copied:'Copied ✓',
+  en:{keeper:'Keeper',tooFew:'Too few players',swapNow:'SUB NOW',swapIn:'ON',swapOut:'OFF',noSwap:'No sub needed · next round {t}',noMore:'No more subs needed',secondHalf:'2nd half',end:'End',thKeeper:'Keeper',halfLen:'Half length (minutes)',strong:'Strong',endMatch:'New match',fieldSize:'Outfield players (without keeper)',
+      logout:'Sign out as admin',login:'Sign in as admin', syncRead:'Online history, read only', copyLink:'Copy setup link',copied:'Copied ✓',
       cloud:'Online history storage',cloudRepo:'Private repo (owner/name)',cloudToken:'Access token',cloudSave:'Save and test',syncNow:'Sync',syncOk:'Saved online',syncBusy:'Syncing…',syncOff:'Saved on this device only',syncErr:'Not saved online: ',errAuth:'token wrong or expired',errRepo:'repo not found or no write access',errNet:'no connection',errOther:'error',
       password:'Password',adminPw:'Admin password',open:'Open',wrongPw:'Wrong password',cancel:'Cancel',history:'History',noHistory:'No finished matches yet.',confirmDelMatch:'Remove this match?',
       field:'Field',bench:'Subs',absent:'Absent',tapHere:'tap = move here',start:'Start',pause:'Pause',
-      fairSwap:'Fair sub: {in} on ⇄ {out} off',fairNone:'Fair sub: not possible',tagIn:'ON ▲',tagOut:'OFF ▼',
+      tagIn:'ON ▲',tagOut:'OFF ▼',
       thPlayer:'Player',thField:'Field',thSubs:'Subbed ×',thBench:'Bench',
-      endMatch:'Finish match',clearMatch:'Clear match',confirmTap:'Sure? Tap again',
-      settings:'Settings',close:'Close',teamName:'Team name',fieldSize:'Players on the field',players:'Players',
+      clearMatch:'Clear match',confirmTap:'Sure? Tap again',
+      settings:'Settings',close:'Close',teamName:'Team name',players:'Players',
       add:'Add',newPlayer:'New player',del:'Remove',confirmDel:'Remove {name}?',yes:'Yes',no:'No',
       langBtn:'Language',themeBtn:'Colour theme',
       th_paars:'Purple-white',th_blauw:'Blue-white',th_groen:'Green-white',th_rood:'Red-white',th_zwart:'Black-white',th_donker:'Dark'},
-  fr:{logout:'Se déconnecter (gestion)',login:'Se connecter (gestion)', syncRead:'Historique en ligne, lecture seule', copyLink:'Copier le lien de liaison',copied:'Copié ✓',
+  fr:{keeper:'Gardien',tooFew:'Pas assez de joueurs',swapNow:'CHANGER MAINTENANT',swapIn:'ENTRE',swapOut:'SORT',noSwap:'Aucun changement · prochain tour {t}',noMore:'Plus de changement nécessaire',secondHalf:'2e mi-temps',end:'Fin',thKeeper:'Gardien',halfLen:'Durée d’une mi-temps (minutes)',strong:'Fort',endMatch:'Nouveau match',fieldSize:'Joueurs de champ (sans gardien)',
+      logout:'Se déconnecter (gestion)',login:'Se connecter (gestion)', syncRead:'Historique en ligne, lecture seule', copyLink:'Copier le lien de liaison',copied:'Copié ✓',
       cloud:'Stockage en ligne de l’historique',cloudRepo:'Dépôt privé (propriétaire/nom)',cloudToken:'Jeton d’accès',cloudSave:'Enregistrer et tester',syncNow:'Synchroniser',syncOk:'Enregistré en ligne',syncBusy:'Synchronisation…',syncOff:'Enregistré sur cet appareil uniquement',syncErr:'Non enregistré en ligne : ',errAuth:'jeton incorrect ou expiré',errRepo:'dépôt introuvable ou sans droit d’écriture',errNet:'pas de connexion',errOther:'erreur',
       password:'Mot de passe',adminPw:'Mot de passe de gestion',open:'Ouvrir',wrongPw:'Mot de passe incorrect',cancel:'Annuler',history:'Historique',noHistory:'Aucun match terminé pour l’instant.',confirmDelMatch:'Supprimer ce match ?',
       field:'Terrain',bench:'Remplaçants',absent:'Absents',tapHere:'toucher = ici',start:'Départ',pause:'Pause',
-      fairSwap:'Changement équitable : {in} entre ⇄ {out} sort',fairNone:'Changement équitable : impossible',tagIn:'ENTRE ▲',tagOut:'SORT ▼',
+      tagIn:'ENTRE ▲',tagOut:'SORT ▼',
       thPlayer:'Joueur',thField:'Terrain',thSubs:'Rempl. ×',thBench:'Banc',
-      endMatch:'Terminer le match',clearMatch:'Effacer le match',confirmTap:'Sûr ? Touchez encore',
-      settings:'Paramètres',close:'Fermer',teamName:'Nom de l’équipe',fieldSize:'Joueurs sur le terrain',players:'Joueurs',
+      clearMatch:'Effacer le match',confirmTap:'Sûr ? Touchez encore',
+      settings:'Paramètres',close:'Fermer',teamName:'Nom de l’équipe',players:'Joueurs',
       add:'Ajouter',newPlayer:'Nouveau joueur',del:'Supprimer',confirmDel:'Supprimer {name} ?',yes:'Oui',no:'Non',
       langBtn:'Langue',themeBtn:'Thème de couleur',
       th_paars:'Violet-blanc',th_blauw:'Bleu-blanc',th_groen:'Vert-blanc',th_rood:'Rouge-blanc',th_zwart:'Noir-blanc',th_donker:'Sombre'},
-  pl:{logout:'Wyloguj administratora',login:'Zaloguj jako administrator', syncRead:'Historia online, tylko odczyt', copyLink:'Kopiuj link konfiguracji',copied:'Skopiowano ✓',
+  pl:{keeper:'Bramkarz',tooFew:'Za mało zawodników',swapNow:'ZMIANA TERAZ',swapIn:'WCHODZI',swapOut:'SCHODZI',noSwap:'Bez zmiany · następna runda {t}',noMore:'Nie trzeba już zmian',secondHalf:'2. połowa',end:'Koniec',thKeeper:'Bramkarz',halfLen:'Długość połowy (minuty)',strong:'Mocny',endMatch:'Nowy mecz',fieldSize:'Liczba zawodników w polu (bez bramkarza)',
+      logout:'Wyloguj administratora',login:'Zaloguj jako administrator', syncRead:'Historia online, tylko odczyt', copyLink:'Kopiuj link konfiguracji',copied:'Skopiowano ✓',
       cloud:'Historia online',cloudRepo:'Prywatne repozytorium (właściciel/nazwa)',cloudToken:'Token dostępu',cloudSave:'Zapisz i sprawdź',syncNow:'Synchronizuj',syncOk:'Zapisano online',syncBusy:'Synchronizacja…',syncOff:'Zapisano tylko na tym urządzeniu',syncErr:'Nie zapisano online: ',errAuth:'token błędny lub wygasł',errRepo:'nie znaleziono repozytorium lub brak prawa zapisu',errNet:'brak połączenia',errOther:'błąd',
       password:'Hasło',adminPw:'Hasło administratora',open:'Otwórz',wrongPw:'Błędne hasło',cancel:'Anuluj',history:'Historia',noHistory:'Brak zakończonych meczów.',confirmDelMatch:'Usunąć ten mecz?',
       field:'Boisko',bench:'Rezerwa',absent:'Nieobecni',tapHere:'dotknij = tutaj',start:'Start',pause:'Pauza',
-      fairSwap:'Uczciwa zmiana: {in} wchodzi ⇄ {out} schodzi',fairNone:'Uczciwa zmiana: niemożliwa',tagIn:'WCHODZI ▲',tagOut:'SCHODZI ▼',
+      tagIn:'WCHODZI ▲',tagOut:'SCHODZI ▼',
       thPlayer:'Zawodnik',thField:'Boisko',thSubs:'Zmiany ×',thBench:'Ławka',
-      endMatch:'Zakończ mecz',clearMatch:'Wyczyść mecz',confirmTap:'Na pewno? Dotknij ponownie',
-      settings:'Ustawienia',close:'Zamknij',teamName:'Nazwa drużyny',fieldSize:'Liczba zawodników na boisku',players:'Zawodnicy',
+      clearMatch:'Wyczyść mecz',confirmTap:'Na pewno? Dotknij ponownie',
+      settings:'Ustawienia',close:'Zamknij',teamName:'Nazwa drużyny',players:'Zawodnicy',
       add:'Dodaj',newPlayer:'Nowy zawodnik',del:'Usuń',confirmDel:'Usunąć: {name}?',yes:'Tak',no:'Nie',
       langBtn:'Język',themeBtn:'Motyw kolorów',
       th_paars:'Fioletowo-biały',th_blauw:'Niebiesko-biały',th_groen:'Zielono-biały',th_rood:'Czerwono-biały',th_zwart:'Czarno-biały',th_donker:'Ciemny'}
@@ -274,7 +291,8 @@ var T = {
 var LANGS = ['nl','de','en','fr','pl'];
 var THEMES = ['paars','blauw','groen','rood','zwart','donker'];
 var START_NAMES = ['Laith Alali','Mayghen Eloise','Owen Korte','Dane Kromosono','Julian Schuurmans','Davi Seip','Limaïro Sling','Matteo Dante Valente'];
-var KEY = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
+var START_STRONG = ['Laith Alali','Owen Korte','Dane Kromosono','Davi Seip'];
+var KEY = 'wisselcoach.v2', KEY_OLD = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
 var KEY_ADMIN = 'wisselcoach.beheer', KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
 var CLOUD_FILE = 'geschiedenis.json', CLOUD_REPO = 'jtenkate-sudo/wissel-data';
 var MAX_GAP = 10 * 60 * 1000;
@@ -300,34 +318,153 @@ var sel = null;    // geselecteerde speler-id
 var askDel = null; // speler-id waarvoor verwijderen bevestigd moet worden
 
 function t(k){ return T[lang][k]; }
-function newPlayer(id, name, status){
-  return {id:id, name:name, status:status, fieldMs:0, benchMs:0, absentMs:0, stintMs:0, benchCount:0};
+function newPlayer(id, name, status, strong){
+  return {id:id, name:name, status:status, strong:!!strong, fieldMs:0, benchMs:0, keeperMs:0, absentMs:0, stintMs:0, benchCount:0};
 }
-function fresh(){
-  var s = {team:'HS’88 O8-1', fieldSize:6, nextId:1, players:[], running:false, started:false, clockMs:0, lastTick:0};
-  START_NAMES.forEach(function(n){ s.players.push(newPlayer(s.nextId++, n, 'bench')); });
-  lineup(s);
+function fresh(old){
+  var s = {team:'HS’88 O8-1', fieldSize:5, halfMin:20, nextId:1, players:[], running:false, started:false, phase:'h1', clockMs:0, lastTick:0, lastHandled:0};
+  if (old && Array.isArray(old.players) && old.players.length) {
+    // Vorige versie (zonder keeper): namen en team overnemen, tijden beginnen opnieuw.
+    s.team = old.team || s.team;
+    old.players.forEach(function(p,i){
+      var nm = (old.players.length === START_NAMES.length && p.name === 'Speler ' + (i + 1)) ? START_NAMES[i] : p.name;
+      s.players.push(newPlayer(s.nextId++, nm, 'bench', START_STRONG.indexOf(nm) >= 0));
+    });
+  } else {
+    START_NAMES.forEach(function(n){ s.players.push(newPlayer(s.nextId++, n, 'bench', START_STRONG.indexOf(n) >= 0)); });
+  }
+  autoLineup(s, true);
   return s;
 }
-/* Eerste N in het veld, de rest op de wissel. */
-function lineup(s){
-  s.players.forEach(function(p,i){ p.status = i < s.fieldSize ? 'field' : 'bench'; p.stintMs = 0; });
-}
 function zeroStats(s){
-  s.running = false; s.started = false; s.clockMs = 0; s.lastTick = 0;
-  s.players.forEach(function(p){ p.fieldMs = p.benchMs = p.absentMs = p.stintMs = 0; p.benchCount = 0; });
+  s.running = false; s.started = false; s.phase = 'h1'; s.clockMs = 0; s.lastTick = 0; s.lastHandled = 0;
+  s.players.forEach(function(p){ p.fieldMs = p.benchMs = p.keeperMs = p.absentMs = p.stintMs = 0; p.benchCount = 0; });
 }
 function save(){ lsSet(KEY, JSON.stringify(S)); }
 function load(){
   var s = null;
   try { s = JSON.parse(lsGet(KEY)); } catch(e){ s = null; }
-  if (!s || !Array.isArray(s.players)) return fresh();
-  // Eerdere versie stond op 'Speler 1' t/m 'Speler 8': vervang die door de echte startlijst, statistieken blijven staan.
-  if (s.players.length === START_NAMES.length && s.players.every(function(p,i){ return p.name === 'Speler ' + (i + 1); }))
-    s.players.forEach(function(p,i){ p.name = START_NAMES[i]; });
-  return s;
+  if (s && Array.isArray(s.players)) return s;
+  var old = null;
+  try { old = JSON.parse(lsGet(KEY_OLD)); } catch(e){ old = null; }
+  return fresh(old);
 }
 function byId(id){ for (var i=0;i<S.players.length;i++) if (S.players[i].id === id) return S.players[i]; return null; }
+
+/* ---------- Wisselschema ---------- */
+function halfMs(s){ return s.halfMin * 60000; }
+function poolOf(s){ return s.players.filter(function(p){ return p.status === 'field' || p.status === 'bench'; }); }
+function countStatus(s, st){ var n = 0; s.players.forEach(function(p){ if (p.status === st) n++; }); return n; }
+/* Aantal rondes: kleinste R van 6 t/m 16 waarbij veldplekken × R deelbaar is door M, anders 8. */
+function roundsFor(F, M){
+  for (var r = 6; r <= 16; r++) if ((F * r) % M === 0) return r;
+  return 8;
+}
+/* Kies n spelers met de kleinste speling. Bij gelijke speling: sterkte in balans, dan wie al in het veld staat, dan lijstvolgorde. */
+function choose(cands, n, slackOf, targetStrong){
+  var left = cands.slice(), picked = [], strong = 0;
+  while (picked.length < n && left.length) {
+    var min = Infinity, i;
+    for (i=0;i<left.length;i++) if (slackOf(left[i]) < min) min = slackOf(left[i]);
+    var wantStrong = strong < targetStrong, best = null, bestScore = -1;
+    for (i=0;i<left.length;i++){
+      var p = left[i];
+      if (slackOf(p) > min + 0.02) continue;
+      var score = (p.strong === wantStrong ? 2 : 0) + (p.status === 'field' ? 1 : 0);
+      if (score > bestScore) { bestScore = score; best = p; }
+    }
+    picked.push(best); if (best.strong) strong++;
+    left.splice(left.indexOf(best), 1);
+  }
+  return picked;
+}
+function targetStrongFor(pool, F){
+  var st = pool.filter(function(p){ return p.strong; }).length;
+  return pool.length ? Math.round(F * st / pool.length) : 0;
+}
+/* Startopstelling: keeper = eerste niet-sterke aanwezige, veld = beste mix, rest op de wissel. */
+function autoLineup(s, resetAbsent){
+  if (resetAbsent) s.players.forEach(function(p){ p.status = 'bench'; });
+  var present = s.players.filter(function(p){ return p.status !== 'absent'; });
+  var keeper = null;
+  present.forEach(function(p){ if (p.status === 'keeper' && !keeper) keeper = p; });
+  if (!keeper) present.forEach(function(p){ if (!keeper && !p.strong) keeper = p; });
+  if (!keeper) keeper = present[0] || null;
+  present.forEach(function(p){ p.status = p === keeper ? 'keeper' : 'bench'; p.stintMs = 0; });
+  var pool = poolOf(s), F = Math.min(s.fieldSize, pool.length);
+  choose(pool, F, function(){ return 0; }, targetStrongFor(pool, F)).forEach(function(p){ p.status = 'field'; });
+}
+/* Vóór de aftrap: vul lege veldplekken aan vanaf de wissel. */
+function fillField(s){
+  if (s.started) return;
+  var pool = poolOf(s), F = Math.min(s.fieldSize, pool.length);
+  var inField = pool.filter(function(p){ return p.status === 'field'; });
+  var need = F - inField.length; if (need <= 0) return;
+  var ts = targetStrongFor(pool, F) - inField.filter(function(p){ return p.strong; }).length;
+  choose(pool.filter(function(p){ return p.status === 'bench'; }), need, function(){ return 0; }, Math.max(0, ts))
+    .forEach(function(p){ p.status = 'field'; p.stintMs = 0; });
+}
+/* Voorstel voor het volgende wisselmoment, berekend vanaf de werkelijke tijden.
+   Naast de vaste rondes is er een tussentijds moment zodra een veldspeler zijn doel haalt
+   of een wisselspeler anders zijn doel niet meer kan halen (bijvoorbeeld na een afwezige). */
+function plan(){
+  var F = S.fieldSize, pool = poolOf(S), M = pool.length;
+  var present = M + countStatus(S, 'keeper');
+  if (present < F + 1 || M < 1) return {few:true, ins:[], outs:[]};
+  if (S.phase === 'done') return {none:true, ins:[], outs:[]};
+  var T = 2 * halfMs(S), R = roundsFor(F, M), D = T / R, clock = S.clockMs, slots = Math.min(F, M);
+  var k = Math.floor(S.lastHandled / D + 1e-9) + 1, tS = k * D, last = k >= R;
+  var inField = pool.filter(function(p){ return p.status === 'field'; });
+  var under = inField.length < slots;
+  var sum = 0; pool.forEach(function(p){ sum += p.fieldMs; });
+  var goal = (sum + slots * (T - clock)) / M;              // doel per veldspeler
+  function propose(tN){
+    var tEval = (under || clock >= tN) ? clock : tN, rem = (T - tEval) / D, slack = {};
+    pool.forEach(function(p){
+      var f = p.fieldMs + (p.status === 'field' ? tEval - clock : 0), need = (goal - f) / D;
+      slack[p.id] = rem - need + (need <= 0.003 ? 1000 : 0); // doel al bereikt: zware straf
+    });
+    var pick = choose(pool, slots, function(p){ return slack[p.id]; }, targetStrongFor(pool, slots));
+    return {ins:pick.filter(function(p){ return p.status !== 'field'; }),
+            outs:inField.filter(function(p){ return pick.indexOf(p) < 0; })};
+  }
+  var tE = Infinity;
+  if (!under) pool.forEach(function(p){
+    var need = goal - p.fieldMs;
+    if (p.status === 'field') tE = Math.min(tE, clock + Math.max(0, need));
+    else if (need > 0) tE = Math.min(tE, Math.max(clock, T - need));
+  });
+  var pr = null, sched = true, tN = tS;
+  if (tE < T - 1000 && (last || tE < tS - 1000)) {
+    pr = propose(tE);
+    if (pr.ins.length || pr.outs.length) { sched = false; tN = tE; } else pr = null;
+  }
+  if (!pr) {
+    if (last && !under) return {none:true, ins:[], outs:[], R:R, D:D, goal:goal};
+    pr = propose(tS);
+  }
+  return {ins:pr.ins, outs:pr.outs, tS:tN, sched:sched, k:k, R:R, D:D, goal:goal, under:under,
+          due:under || clock >= tN, left:Math.max(0, tN - clock), last:last};
+}
+/* Wisselmoment voorbij zonder dat er iets hoeft te gebeuren: door naar de volgende ronde. */
+function advance(){
+  for (var i=0;i<20;i++){
+    var p = plan();
+    if (p.few || p.none || p.under || p.last || !p.sched || S.clockMs < p.tS || p.ins.length || p.outs.length) return;
+    S.lastHandled = p.tS;
+  }
+}
+function swapOpen(p){ return !p.few && !p.none && (p.ins.length || p.outs.length) && (p.due || p.left <= 30000); }
+function doSwap(){
+  if (!isAdmin()) return;
+  tick();
+  var p = plan();
+  if (!swapOpen(p)) return; // pas vanaf 30 seconden voor het wisselmoment
+  p.outs.forEach(function(q){ setStatus(q, 'bench'); });
+  p.ins.forEach(function(q){ setStatus(q, 'field'); });
+  if (p.sched && !p.last && !(p.under && S.clockMs < p.tS - 30000)) S.lastHandled = Math.max(S.clockMs, p.tS);
+  sel = null; advance(); save(); render();
+}
 
 /* ---------- Tijdsverwerking (tijdstempels) ---------- */
 function tick(){
@@ -337,24 +474,32 @@ function tick(){
   if (d > MAX_GAP) { S.running = false; S.lastTick = now; releaseWake(); save(); return; } // te lang weg: pauze, niets bijtellen
   if (d <= 0) return;
   S.lastTick = now;
+  var limit = S.phase === 'h2' ? 2 * halfMs(S) : halfMs(S), stop = false;
+  if (S.clockMs + d >= limit) { d = Math.max(0, limit - S.clockMs); stop = true; } // klok stopt precies op het einde van de helft
   S.clockMs += d;
   for (var i=0;i<S.players.length;i++){
     var p = S.players[i];
     if (p.status === 'field') { p.fieldMs += d; p.stintMs += d; }
     else if (p.status === 'bench') { p.benchMs += d; p.stintMs += d; }
+    else if (p.status === 'keeper') { p.keeperMs += d; p.stintMs += d; }
     else { p.absentMs += d; }
   }
+  if (stop) { S.running = false; S.phase = S.phase === 'h2' ? 'done' : 'break'; releaseWake(); }
+  advance();
+  if (stop) save();
 }
 function setStatus(p, st){
   if (p.status === st) return;
-  if (st === 'bench' && p.status === 'field' && S.started) p.benchCount++;
+  if (st === 'bench' && (p.status === 'field' || p.status === 'keeper') && S.started) p.benchCount++;
   p.status = st; p.stintMs = 0;
 }
 function toggleClock(){
   if (!isAdmin()) return;
   tick();
+  if (S.phase === 'done') return;
   if (S.running) { S.running = false; releaseWake(); }
   else {
+    if (S.phase === 'break') S.phase = 'h2';
     S.lastTick = Date.now(); S.running = true;
     if (!S.started) {
       S.started = true;
@@ -363,21 +508,6 @@ function toggleClock(){
     requestWake();
   }
   save(); update();
-}
-function fairPair(){
-  var inP = null, outP = null;
-  S.players.forEach(function(p){
-    if (p.status === 'bench' && (!inP || p.fieldMs < inP.fieldMs)) inP = p;
-    if (p.status === 'field' && (!outP || p.fieldMs > outP.fieldMs)) outP = p;
-  });
-  return (inP && outP) ? {inP:inP, outP:outP} : null;
-}
-function doFair(){
-  if (!isAdmin()) return;
-  tick();
-  var f = fairPair(); if (!f) return;
-  setStatus(f.outP, 'bench'); setStatus(f.inP, 'field');
-  sel = null; save(); render();
 }
 function tapCard(id){
   if (!isAdmin()) return;
@@ -390,7 +520,7 @@ function tapCard(id){
       tick();
       var sa = a.status, sb = b.status;
       setStatus(a, sb); setStatus(b, sa);
-      sel = null; save();
+      sel = null; fillField(S); advance(); save();
     }
   }
   render();
@@ -398,7 +528,14 @@ function tapCard(id){
 function tapHead(zone){
   if (sel === null) return;
   var p = byId(sel);
-  if (p) { tick(); setStatus(p, zone); save(); }
+  if (p && p.status !== zone) {
+    tick();
+    if (zone === 'keeper') { // hooguit één keeper: de vorige keeper neemt de plek van de nieuwe over
+      var from = p.status;
+      S.players.forEach(function(q){ if (q.status === 'keeper') setStatus(q, from === 'absent' ? 'bench' : from); });
+    }
+    setStatus(p, zone); fillField(S); advance(); save();
+  }
   sel = null; render();
 }
 
@@ -423,8 +560,8 @@ var cardEls = {}, rowEls = {};
 /* Structuur opbouwen: alleen na een wijziging van opstelling, selectie, namen of taal. */
 function render(){
   cardEls = {}; rowEls = {};
-  var zones = {field:$('c-field'), bench:$('c-bench'), absent:$('c-absent')};
-  var counts = {field:0, bench:0, absent:0};
+  var zones = {keeper:$('c-keeper'), field:$('c-field'), bench:$('c-bench'), absent:$('c-absent')};
+  var counts = {keeper:0, field:0, bench:0, absent:0};
   Object.keys(zones).forEach(function(z){ zones[z].textContent = ''; });
   var rows = $('rows'); rows.textContent = '';
   S.players.forEach(function(p){
@@ -439,7 +576,7 @@ function render(){
     cardEls[p.id] = {card:b, tm:tm, tag:tag};
 
     var tr = document.createElement('tr'), cells = [];
-    for (var i=0;i<5;i++){ var td = document.createElement('td'); tr.appendChild(td); cells.push(td); }
+    for (var i=0;i<6;i++){ var td = document.createElement('td'); tr.appendChild(td); cells.push(td); }
     cells[0].textContent = p.name;
     rows.appendChild(tr);
     rowEls[p.id] = {tr:tr, cells:cells};
@@ -454,23 +591,31 @@ function render(){
 function update(){
   setText($('clock'), fmt(S.clockMs));
   var go = $('go');
-  setText(go, S.running ? t('pause') : t('start'));
-  go.classList.toggle('on', S.running);
-  var f = fairPair(), fb = $('fair');
-  fb.disabled = !f;
-  setText(fb, f ? t('fairSwap').replace('{in}', shortName(f.inP)).replace('{out}', shortName(f.outP)) : t('fairNone'));
+  setText(go, S.phase === 'done' ? t('end') : S.running ? t('pause') : S.phase === 'break' ? t('secondHalf') : t('start'));
+  go.classList.toggle('on', S.running); go.disabled = S.phase === 'done';
+  var f = plan(), fb = $('fair'), open = swapOpen(f), txt;
+  function names(list){ return list.map(shortName).join(', '); }
+  if (f.few) txt = t('tooFew');
+  else if (f.none) txt = t('noMore');
+  else if (!f.ins.length && !f.outs.length) txt = f.last ? t('noMore') : t('noSwap').replace('{t}', fmt(Math.ceil(f.left / 1000) * 1000));
+  else txt = (f.due ? t('swapNow') : '⏱ ' + fmt(Math.ceil(f.left / 1000) * 1000))
+    + (f.ins.length ? ' · ' + t('swapIn') + ' ' + names(f.ins) : '') + (f.outs.length ? ' · ' + t('swapOut') + ' ' + names(f.outs) : '');
+  setText(fb, txt);
+  fb.classList.toggle('open', open && !f.due); fb.classList.toggle('now', open && !!f.due);
+  var show = open && S.started;
   S.players.forEach(function(p){
     var c = cardEls[p.id], r = rowEls[p.id];
     if (!c) return;
     setText(c.tm, p.status === 'absent' ? '–' : fmt(p.stintMs));
-    var isIn = !!(f && S.started && f.inP === p), isOut = !!(f && S.started && f.outP === p);
+    var isIn = show && f.ins.indexOf(p) >= 0, isOut = show && f.outs.indexOf(p) >= 0;
     c.card.classList.toggle('mark', isIn || isOut);
     setText(c.tag, isIn ? t('tagIn') : isOut ? t('tagOut') : '');
     r.tr.classList.toggle('dim', p.status === 'absent');
     setText(r.cells[1], pct(p));
     setText(r.cells[2], fmt(p.fieldMs));
-    setText(r.cells[3], String(p.benchCount));
-    setText(r.cells[4], fmt(p.benchMs));
+    setText(r.cells[3], fmt(p.keeperMs || 0));
+    setText(r.cells[4], String(p.benchCount));
+    setText(r.cells[5], fmt(p.benchMs));
   });
 }
 function applyLang(){
@@ -503,24 +648,25 @@ function twoTap(btn, labelKey, action){
     btn._tm = setTimeout(function(){ resetConfirm(btn); }, 3000);
   });
 }
-/* Afsluiten: nieuwe wedstrijd, opstelling blijft staan. Wissen: alles op nul en terug naar de startopstelling. */
+/* Nieuwe wedstrijd: bewaart de wedstrijd in de geschiedenis; keeper en afwezigen blijven staan. Wissen: alles op nul, niets bewaard. */
 function endMatch(){
   if (!isAdmin()) return;
   tick();
   if (S.clockMs > 0) {
     var h = loadHist();
     h.unshift({id:Date.now(), date:Date.now(), team:S.team, clockMs:S.clockMs,
-      players:S.players.map(function(p){ return {name:p.name, fieldMs:p.fieldMs, benchMs:p.benchMs, benchCount:p.benchCount}; })});
+      players:S.players.map(function(p){ return {name:p.name, fieldMs:p.fieldMs, keeperMs:p.keeperMs, benchMs:p.benchMs, benchCount:p.benchCount}; })});
     lsSet(KEY_HIST, JSON.stringify(h.slice(0, 200)));
     sync();
   }
-  zeroStats(S); S.players.forEach(function(p){ p.stintMs = 0; }); sel = null; releaseWake(); save(); render(); }
-function clearMatch(){ if (!isAdmin()) return; zeroStats(S); lineup(S); sel = null; releaseWake(); save(); render(); }
+  zeroStats(S); autoLineup(S, false); sel = null; releaseWake(); save(); render(); }
+function clearMatch(){ if (!isAdmin()) return; zeroStats(S); autoLineup(S, true); sel = null; releaseWake(); save(); render(); }
 
 /* ---------- Instellingen ---------- */
 function renderSettings(){
   $('teamInput').value = S.team;
-  $('fsVal').textContent = S.fieldSize;
+  $('fsVal').textContent = S.fieldSize; $('hmVal').textContent = S.halfMin;
+  $('hmMin').disabled = $('hmPlus').disabled = S.started;
   var cc = cloudCfg(); $('cloudToken').value = cc.token;
   $('linkOut').style.display = 'none'; $('linkBtn').textContent = t('copyLink');
   $('linkBtn').style.display = cc.token ? '' : 'none'; showSync();
@@ -537,7 +683,9 @@ function renderSettings(){
       inp.id = 'pn-' + p.id; inp.dataset.rename = p.id; inp.autocomplete = 'off';
       var d = document.createElement('button'); d.type = 'button'; d.className = 'btn soft'; d.textContent = '✕';
       d.setAttribute('aria-label', t('del') + ': ' + p.name); d.dataset.del = p.id;
-      row.appendChild(inp); row.appendChild(d);
+      var st = document.createElement('button'); st.type = 'button'; st.className = 'btn soft star' + (p.strong ? ' on' : ''); st.textContent = '★';
+      st.setAttribute('aria-label', t('strong') + ': ' + p.name); st.setAttribute('aria-pressed', p.strong ? 'true' : 'false'); st.dataset.strong = p.id;
+      row.appendChild(inp); row.appendChild(st); row.appendChild(d);
     }
     list.appendChild(row);
   });
@@ -546,16 +694,21 @@ function addPlayer(){
   var inp = $('newName'), name = inp.value.trim();
   if (!name) { inp.focus(); return; }
   tick();
-  var inField = S.players.filter(function(p){ return p.status === 'field'; }).length;
-  S.players.push(newPlayer(S.nextId++, name, (!S.started && inField < S.fieldSize) ? 'field' : 'bench'));
+  S.players.push(newPlayer(S.nextId++, name, 'bench', false));
+  fillField(S); advance();
   inp.value = ''; save(); renderSettings(); render();
 }
 function setFieldSize(n){
-  n = Math.max(1, Math.min(11, n));
+  n = Math.max(1, Math.min(10, n));
   if (n === S.fieldSize) return;
-  S.fieldSize = n;
-  if (!S.started) lineup(S); // tijdens een wedstrijd blijft de opstelling zoals hij is
-  sel = null; save(); renderSettings(); render();
+  tick(); S.fieldSize = n;
+  if (!S.started) autoLineup(S, false); // tijdens een wedstrijd past het wisselvoorstel zich aan
+  sel = null; advance(); save(); renderSettings(); render();
+}
+function setHalf(n){
+  if (S.started) return; // alleen vóór de aftrap
+  S.halfMin = Math.max(5, Math.min(45, n));
+  save(); renderSettings(); render();
 }
 
 /* ---------- Wachtwoorden ---------- */
@@ -714,12 +867,12 @@ function renderHist(){
     var dur = document.createElement('span'); dur.className = 'num'; dur.textContent = fmt(g.clockMs);
     sm.appendChild(w); sm.appendChild(dur); d.appendChild(sm);
     var tb = document.createElement('table'), hr = tb.createTHead().insertRow();
-    [t('thPlayer'), '%', t('thField'), t('thSubs'), t('thBench')].forEach(function(x){ var th = document.createElement('th'); th.textContent = x; hr.appendChild(th); });
+    [t('thPlayer'), '%', t('thField'), t('thKeeper'), t('thSubs'), t('thBench')].forEach(function(x){ var th = document.createElement('th'); th.textContent = x; hr.appendChild(th); });
     var body = tb.createTBody();
     g.players.forEach(function(p){
       var r = body.insertRow();
-      if (p.fieldMs + p.benchMs === 0) r.className = 'dim';
-      [p.name, pct(p), fmt(p.fieldMs), String(p.benchCount), fmt(p.benchMs)].forEach(function(x){ r.insertCell().textContent = x; });
+      if (p.fieldMs + p.benchMs + (p.keeperMs || 0) === 0) r.className = 'dim';
+      [p.name, pct(p), fmt(p.fieldMs), fmt(p.keeperMs || 0), String(p.benchCount), fmt(p.benchMs)].forEach(function(x){ r.insertCell().textContent = x; });
     });
     d.appendChild(tb);
     var row = document.createElement('div'); row.className = 'row';
@@ -759,7 +912,7 @@ if (S.running && Date.now() - S.lastTick > MAX_GAP) S.running = false; // na lan
 tick();
 
 $('go').addEventListener('click', toggleClock);
-$('fair').addEventListener('click', doFair);
+$('fair').addEventListener('click', doSwap);
 $('main').addEventListener('click', function(e){
   var card = e.target.closest('.card');
   if (card) { tapCard(Number(card.dataset.id)); return; }
@@ -806,6 +959,8 @@ $('sheet').addEventListener('click', function(e){ if (e.target === $('sheet')) $
 $('teamInput').addEventListener('input', function(){ S.team = this.value.trim() || 'Team'; save(); $('team').textContent = S.team; });
 $('fsMin').addEventListener('click', function(){ setFieldSize(S.fieldSize - 1); });
 $('fsPlus').addEventListener('click', function(){ setFieldSize(S.fieldSize + 1); });
+$('hmMin').addEventListener('click', function(){ setHalf(S.halfMin - 1); });
+$('hmPlus').addEventListener('click', function(){ setHalf(S.halfMin + 1); });
 $('addBtn').addEventListener('click', addPlayer);
 $('newName').addEventListener('keydown', function(e){ if (e.key === 'Enter') addPlayer(); });
 $('plist').addEventListener('input', function(e){
@@ -816,13 +971,15 @@ $('plist').addEventListener('input', function(e){
 });
 $('plist').addEventListener('click', function(e){
   var d = e.target.dataset;
-  if (d.del) { askDel = Number(d.del); renderSettings(); }
+  if (d.strong) { var sp = byId(Number(d.strong)); if (sp) { tick(); sp.strong = !sp.strong; if (!S.started) autoLineup(S, false); save(); renderSettings(); render(); } }
+  else if (d.del) { askDel = Number(d.del); renderSettings(); }
   else if (d.no) { askDel = null; renderSettings(); }
   else if (d.yes) {
     tick();
     var id = Number(d.yes);
     S.players = S.players.filter(function(p){ return p.id !== id; });
     if (sel === id) sel = null;
+    fillField(S); advance();
     askDel = null; save(); renderSettings(); render();
   }
 });
@@ -843,7 +1000,7 @@ readLink();
 sync();
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
 
-window.__wissel = {state:function(){ return S; }, tick:tick, T:T, fmt:fmt};
+window.__wissel = {state:function(){ return S; }, tick:tick, T:T, fmt:fmt, plan:plan};
 })();
 </script>
 </body>
