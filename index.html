@@ -124,6 +124,11 @@ th:last-child,td:last-child{padding-right:10px}
 .sheet.top .panel{border-radius:14px}
 .err{color:#b91c1c;font-weight:600;font-size:13px;min-height:16px}
 :root[data-kleur="donker"] .err{color:#fca5a5}
+body.viewer #go,body.viewer .clock,body.viewer #fair,body.viewer .zone,body.viewer main>table,body.viewer .acts{display:none}
+body:not(.viewer) #viewer{display:none}
+#viewer{display:flex;flex-direction:column;gap:8px}
+#viewer h2{margin:4px 2px 0;font-size:18px;font-weight:700}
+body.viewer .team{font-size:18px;opacity:1}
 .act.wide{grid-column:1/-1}
 .hitem{background:var(--card);border-radius:13px;overflow:hidden}
 .hitem summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 10px;font-weight:600;cursor:pointer;list-style:none}
@@ -155,6 +160,11 @@ th:last-child,td:last-child{padding-right:10px}
     <thead><tr><th data-t="thPlayer"></th><th>%</th><th data-t="thField"></th><th data-t="thSubs"></th><th data-t="thBench"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
+  <section id="viewer">
+    <h2 data-t="history"></h2>
+    <div class="row"><span class="syncline"></span><button class="btn soft" id="vSync" type="button" data-t="syncNow"></button></div>
+    <div class="plist" id="vlist"></div>
+  </section>
   <div class="acts">
     <button class="act" id="endBtn" type="button"></button>
     <button class="act" id="clearBtn" type="button"></button>
@@ -172,6 +182,7 @@ th:last-child,td:last-child{padding-right:10px}
     <div class="lbl" data-t="players"></div>
     <div class="plist" id="plist"></div>
     <div class="row"><input type="text" id="newName" maxlength="40" autocomplete="off"><button class="btn" id="addBtn" type="button" data-t="add"></button></div>
+    <div class="row"><button class="btn soft" id="logoutBtn" type="button" data-t="logout"></button></div>
     <div class="lbl" data-t="cloud"></div>
     <label for="cloudToken" data-t="cloudToken"></label>
     <div class="row"><input type="password" id="cloudToken" autocomplete="off" autocapitalize="off"></div>
@@ -204,7 +215,7 @@ th:last-child,td:last-child{padding-right:10px}
 
 /* ---------- Vertalingen: alle teksten op één plek ---------- */
 var T = {
-  nl:{syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
+  nl:{logout:'Afmelden als beheerder',login:'Aanmelden als beheerder', syncRead:'Online geschiedenis, alleen lezen', copyLink:'Koppellink kopiëren',copied:'Gekopieerd ✓',
       cloud:'Online opslag geschiedenis',cloudRepo:'Besloten repo (eigenaar/naam)',cloudToken:'Toegangscode (token)',cloudSave:'Opslaan en testen',syncNow:'Synchroniseren',syncOk:'Online bewaard',syncBusy:'Bezig met synchroniseren…',syncOff:'Alleen op dit toestel bewaard',syncErr:'Niet online bewaard: ',errAuth:'toegangscode onjuist, verlopen of zonder schrijfrecht',errRepo:'deze toegangscode mag niet schrijven in wissel-data',errNet:'geen verbinding',errOther:'fout',
       password:'Wachtwoord',adminPw:'Beheerwachtwoord',open:'Openen',wrongPw:'Onjuist wachtwoord',cancel:'Annuleren',history:'Geschiedenis',noHistory:'Nog geen afgesloten wedstrijden.',confirmDelMatch:'Deze wedstrijd verwijderen?',
       field:'Veld',bench:'Wissel',absent:'Afwezig',tapHere:'tik = hierheen',start:'Start',pause:'Pauze',
@@ -215,7 +226,7 @@ var T = {
       add:'Toevoegen',newPlayer:'Nieuwe speler',del:'Verwijderen',confirmDel:'{name} verwijderen?',yes:'Ja',no:'Nee',
       langBtn:'Taal',themeBtn:'Kleurthema',
       th_paars:'Paars-wit',th_blauw:'Blauw-wit',th_groen:'Groen-wit',th_rood:'Rood-wit',th_zwart:'Zwart-wit',th_donker:'Donker'},
-  de:{syncRead:'Online-Verlauf, nur lesen', copyLink:'Kopplungslink kopieren',copied:'Kopiert ✓',
+  de:{logout:'Als Verwalter abmelden',login:'Als Verwalter anmelden', syncRead:'Online-Verlauf, nur lesen', copyLink:'Kopplungslink kopieren',copied:'Kopiert ✓',
       cloud:'Online-Speicher Verlauf',cloudRepo:'Privates Repo (Besitzer/Name)',cloudToken:'Zugangscode (Token)',cloudSave:'Speichern und testen',syncNow:'Synchronisieren',syncOk:'Online gespeichert',syncBusy:'Synchronisiere…',syncOff:'Nur auf diesem Gerät gespeichert',syncErr:'Nicht online gespeichert: ',errAuth:'Zugangscode falsch oder abgelaufen',errRepo:'Repo nicht gefunden oder kein Schreibrecht',errNet:'keine Verbindung',errOther:'Fehler',
       password:'Passwort',adminPw:'Verwaltungspasswort',open:'Öffnen',wrongPw:'Falsches Passwort',cancel:'Abbrechen',history:'Verlauf',noHistory:'Noch keine beendeten Spiele.',confirmDelMatch:'Dieses Spiel löschen?',
       field:'Feld',bench:'Wechsel',absent:'Abwesend',tapHere:'tippen = hierhin',start:'Start',pause:'Pause',
@@ -226,7 +237,7 @@ var T = {
       add:'Hinzufügen',newPlayer:'Neuer Spieler',del:'Löschen',confirmDel:'{name} löschen?',yes:'Ja',no:'Nein',
       langBtn:'Sprache',themeBtn:'Farbthema',
       th_paars:'Lila-Weiß',th_blauw:'Blau-Weiß',th_groen:'Grün-Weiß',th_rood:'Rot-Weiß',th_zwart:'Schwarz-Weiß',th_donker:'Dunkel'},
-  en:{syncRead:'Online history, read only', copyLink:'Copy setup link',copied:'Copied ✓',
+  en:{logout:'Sign out as admin',login:'Sign in as admin', syncRead:'Online history, read only', copyLink:'Copy setup link',copied:'Copied ✓',
       cloud:'Online history storage',cloudRepo:'Private repo (owner/name)',cloudToken:'Access token',cloudSave:'Save and test',syncNow:'Sync',syncOk:'Saved online',syncBusy:'Syncing…',syncOff:'Saved on this device only',syncErr:'Not saved online: ',errAuth:'token wrong or expired',errRepo:'repo not found or no write access',errNet:'no connection',errOther:'error',
       password:'Password',adminPw:'Admin password',open:'Open',wrongPw:'Wrong password',cancel:'Cancel',history:'History',noHistory:'No finished matches yet.',confirmDelMatch:'Remove this match?',
       field:'Field',bench:'Subs',absent:'Absent',tapHere:'tap = move here',start:'Start',pause:'Pause',
@@ -237,7 +248,7 @@ var T = {
       add:'Add',newPlayer:'New player',del:'Remove',confirmDel:'Remove {name}?',yes:'Yes',no:'No',
       langBtn:'Language',themeBtn:'Colour theme',
       th_paars:'Purple-white',th_blauw:'Blue-white',th_groen:'Green-white',th_rood:'Red-white',th_zwart:'Black-white',th_donker:'Dark'},
-  fr:{syncRead:'Historique en ligne, lecture seule', copyLink:'Copier le lien de liaison',copied:'Copié ✓',
+  fr:{logout:'Se déconnecter (gestion)',login:'Se connecter (gestion)', syncRead:'Historique en ligne, lecture seule', copyLink:'Copier le lien de liaison',copied:'Copié ✓',
       cloud:'Stockage en ligne de l’historique',cloudRepo:'Dépôt privé (propriétaire/nom)',cloudToken:'Jeton d’accès',cloudSave:'Enregistrer et tester',syncNow:'Synchroniser',syncOk:'Enregistré en ligne',syncBusy:'Synchronisation…',syncOff:'Enregistré sur cet appareil uniquement',syncErr:'Non enregistré en ligne : ',errAuth:'jeton incorrect ou expiré',errRepo:'dépôt introuvable ou sans droit d’écriture',errNet:'pas de connexion',errOther:'erreur',
       password:'Mot de passe',adminPw:'Mot de passe de gestion',open:'Ouvrir',wrongPw:'Mot de passe incorrect',cancel:'Annuler',history:'Historique',noHistory:'Aucun match terminé pour l’instant.',confirmDelMatch:'Supprimer ce match ?',
       field:'Terrain',bench:'Remplaçants',absent:'Absents',tapHere:'toucher = ici',start:'Départ',pause:'Pause',
@@ -248,7 +259,7 @@ var T = {
       add:'Ajouter',newPlayer:'Nouveau joueur',del:'Supprimer',confirmDel:'Supprimer {name} ?',yes:'Oui',no:'Non',
       langBtn:'Langue',themeBtn:'Thème de couleur',
       th_paars:'Violet-blanc',th_blauw:'Bleu-blanc',th_groen:'Vert-blanc',th_rood:'Rouge-blanc',th_zwart:'Noir-blanc',th_donker:'Sombre'},
-  pl:{syncRead:'Historia online, tylko odczyt', copyLink:'Kopiuj link konfiguracji',copied:'Skopiowano ✓',
+  pl:{logout:'Wyloguj administratora',login:'Zaloguj jako administrator', syncRead:'Historia online, tylko odczyt', copyLink:'Kopiuj link konfiguracji',copied:'Skopiowano ✓',
       cloud:'Historia online',cloudRepo:'Prywatne repozytorium (właściciel/nazwa)',cloudToken:'Token dostępu',cloudSave:'Zapisz i sprawdź',syncNow:'Synchronizuj',syncOk:'Zapisano online',syncBusy:'Synchronizacja…',syncOff:'Zapisano tylko na tym urządzeniu',syncErr:'Nie zapisano online: ',errAuth:'token błędny lub wygasł',errRepo:'nie znaleziono repozytorium lub brak prawa zapisu',errNet:'brak połączenia',errOther:'błąd',
       password:'Hasło',adminPw:'Hasło administratora',open:'Otwórz',wrongPw:'Błędne hasło',cancel:'Anuluj',history:'Historia',noHistory:'Brak zakończonych meczów.',confirmDelMatch:'Usunąć ten mecz?',
       field:'Boisko',bench:'Rezerwa',absent:'Nieobecni',tapHere:'dotknij = tutaj',start:'Start',pause:'Pauza',
@@ -264,7 +275,7 @@ var LANGS = ['nl','de','en','fr','pl'];
 var THEMES = ['paars','blauw','groen','rood','zwart','donker'];
 var START_NAMES = ['Laith Alali','Mayghen Eloise','Owen Korte','Dane Kromosono','Julian Schuurmans','Davi Seip','Limaïro Sling','Matteo Dante Valente'];
 var KEY = 'wisselcoach.v1', KEY_LANG = 'wisselcoach.lang', KEY_THEME = 'wisselcoach.thema';
-var KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
+var KEY_ADMIN = 'wisselcoach.beheer', KEY_HIST = 'wisselcoach.hist', KEY_CLOUD = 'wisselcoach.cloud', KEY_DEL = 'wisselcoach.del';
 var CLOUD_FILE = 'geschiedenis.json', CLOUD_REPO = 'jtenkate-sudo/wissel-data';
 var MAX_GAP = 10 * 60 * 1000;
 /* Het beheerwachtwoord staat hier alleen als controlegetal, niet als leesbare tekst. */
@@ -340,6 +351,7 @@ function setStatus(p, st){
   p.status = st; p.stintMs = 0;
 }
 function toggleClock(){
+  if (!isAdmin()) return;
   tick();
   if (S.running) { S.running = false; releaseWake(); }
   else {
@@ -361,12 +373,14 @@ function fairPair(){
   return (inP && outP) ? {inP:inP, outP:outP} : null;
 }
 function doFair(){
+  if (!isAdmin()) return;
   tick();
   var f = fairPair(); if (!f) return;
   setStatus(f.outP, 'bench'); setStatus(f.inP, 'field');
   sel = null; save(); render();
 }
 function tapCard(id){
+  if (!isAdmin()) return;
   if (sel === null) sel = id;
   else if (sel === id) sel = null;
   else {
@@ -463,12 +477,11 @@ function applyLang(){
   document.documentElement.lang = lang;
   var els = document.querySelectorAll('[data-t]');
   for (var i=0;i<els.length;i++) els[i].textContent = t(els[i].dataset.t);
-  $('gear').setAttribute('aria-label', t('settings'));
   $('newName').placeholder = t('newPlayer');
   applyTheme();
   resetConfirm($('endBtn')); resetConfirm($('clearBtn'));
   if ($('sheet').classList.contains('open')) renderSettings();
-  if ($('histSheet').classList.contains('open')) renderHist();
+  if (!isAdmin() || $('histSheet').classList.contains('open')) renderHist();
   showSync();
 }
 function applyTheme(){
@@ -492,6 +505,7 @@ function twoTap(btn, labelKey, action){
 }
 /* Afsluiten: nieuwe wedstrijd, opstelling blijft staan. Wissen: alles op nul en terug naar de startopstelling. */
 function endMatch(){
+  if (!isAdmin()) return;
   tick();
   if (S.clockMs > 0) {
     var h = loadHist();
@@ -501,7 +515,7 @@ function endMatch(){
     sync();
   }
   zeroStats(S); S.players.forEach(function(p){ p.stintMs = 0; }); sel = null; releaseWake(); save(); render(); }
-function clearMatch(){ zeroStats(S); lineup(S); sel = null; releaseWake(); save(); render(); }
+function clearMatch(){ if (!isAdmin()) return; zeroStats(S); lineup(S); sel = null; releaseWake(); save(); render(); }
 
 /* ---------- Instellingen ---------- */
 function renderSettings(){
@@ -545,9 +559,23 @@ function setFieldSize(n){
 }
 
 /* ---------- Wachtwoorden ---------- */
-var adminUntil = 0, pwCb = null;
+var pwCb = null;
+/* Beheerder: mag de wedstrijd bedienen en instellingen wijzigen. Alle anderen zien alleen de geschiedenis. */
+function isAdmin(){ return lsGet(KEY_ADMIN) === H_ADMIN; }
+function applyMode(){
+  var adm = isAdmin();
+  document.body.classList.toggle('viewer', !adm);
+  $('gear').setAttribute('aria-label', adm ? t('settings') : t('login'));
+  if (!adm) renderHist(); else $('vlist').textContent = '';
+}
+function logout(){
+  tick(); S.running = false; releaseWake(); save();
+  try { localStorage.removeItem(KEY_ADMIN); } catch(e){}
+  sel = null; $('sheet').classList.remove('open'); $('histSheet').classList.remove('open');
+  applyMode(); render();
+}
 function needAdmin(fn){
-  if (Date.now() < adminUntil) { fn(); return; }
+  if (isAdmin()) { fn(); return; }
   pwCb = fn; $('pwInput').value = ''; $('pwErr').textContent = '';
   $('pwSheet').classList.add('open'); $('pwInput').focus();
 }
@@ -641,8 +669,7 @@ async function sync(){
     syncErrKey = /^err(Auth|Repo|Other)$/.test(e.message) ? e.message : 'errNet';
   }
   syncing = false; showSync();
-  if ($('histSheet').classList.contains('open')) renderHist();
-  showSync();
+  if (!isAdmin() || $('histSheet').classList.contains('open')) renderHist();
   if (syncAgain) { syncAgain = false; sync(); }
 }
 /* Koppellink: zet repo en toegangscode in het deel na # van de link, zodat een ander toestel niets hoeft over te typen. */
@@ -670,7 +697,7 @@ function saveCloud(){
 }
 
 function renderHist(){
-  var list = $('hlist'), h = loadHist(), wasOpen = {};
+  var adm = isAdmin(), list = adm ? $('hlist') : $('vlist'), h = loadHist(), wasOpen = {};
   var od = list.querySelectorAll('details[open]');
   for (var i=0;i<od.length;i++) wasOpen[od[i].dataset.id] = 1; // opengeklapte wedstrijden open houden
   list.textContent = '';
@@ -701,12 +728,12 @@ function renderHist(){
       var y = document.createElement('button'); y.type = 'button'; y.className = 'btn warn'; y.textContent = t('yes'); y.dataset.hyes = g.id;
       var n = document.createElement('button'); n.type = 'button'; n.className = 'btn soft'; n.textContent = t('no'); n.dataset.hno = g.id;
       row.appendChild(q); row.appendChild(y); row.appendChild(n);
-    } else {
+    } else if (adm) {
       var sp = document.createElement('span'); sp.style.flex = '1';
       var del = document.createElement('button'); del.type = 'button'; del.className = 'btn soft'; del.textContent = t('del'); del.dataset.hdel = g.id;
       row.appendChild(sp); row.appendChild(del);
     }
-    d.appendChild(row);
+    if (row.firstChild) d.appendChild(row);
     list.appendChild(d);
   });
 }
@@ -742,18 +769,21 @@ $('main').addEventListener('click', function(e){
 twoTap($('endBtn'), 'endMatch', endMatch);
 twoTap($('clearBtn'), 'clearMatch', clearMatch);
 $('gear').addEventListener('click', function(){
-  needAdmin(function(){ askDel = null; renderSettings(); $('sheet').classList.add('open'); });
+  if (!isAdmin()) { needAdmin(function(){}); return; } // aanmelden opent de bediening, nog niet de instellingen
+  askDel = null; renderSettings(); $('sheet').classList.add('open');
 });
 $('pwForm').addEventListener('submit', function(e){
   e.preventDefault();
   if (hash('wc|' + $('pwInput').value.trim()) === H_ADMIN) {
-    adminUntil = Date.now() + 5 * 60 * 1000;
+    lsSet(KEY_ADMIN, H_ADMIN); applyMode();
     var fn = pwCb; closePw(); if (fn) fn();
   } else { $('pwErr').textContent = t('wrongPw'); $('pwInput').value = ''; $('pwInput').focus(); }
 });
 $('pwCancel').addEventListener('click', closePw);
 $('histBtn').addEventListener('click', function(){ askHist = null; renderHist(); $('histSheet').classList.add('open'); sync(); });
 $('syncBtn').addEventListener('click', sync);
+$('vSync').addEventListener('click', sync);
+$('logoutBtn').addEventListener('click', logout);
 $('cloudSave').addEventListener('click', saveCloud);
 $('linkBtn').addEventListener('click', copyLink);
 window.addEventListener('online', sync);
@@ -761,9 +791,10 @@ $('closeHist').addEventListener('click', function(){ $('histSheet').classList.re
 $('histSheet').addEventListener('click', function(e){ if (e.target === $('histSheet')) $('histSheet').classList.remove('open'); });
 $('hlist').addEventListener('click', function(e){
   var d = e.target.dataset;
-  if (d.hdel) { var id = Number(d.hdel); needAdmin(function(){ askHist = id; renderHist(); }); }
+  if (d.hdel) { if (!isAdmin()) return; askHist = Number(d.hdel); renderHist(); }
   else if (d.hno) { askHist = null; renderHist(); }
   else if (d.hyes) {
+    if (!isAdmin()) return;
     var del = Number(d.hyes);
     lsSet(KEY_HIST, JSON.stringify(loadHist().filter(function(g){ return g.id !== del; })));
     var dl = loadDel(); dl.push(del); lsSet(KEY_DEL, JSON.stringify(dl));
@@ -799,12 +830,13 @@ $('plist').addEventListener('click', function(e){
 setInterval(function(){ if (S.running) { tick(); update(); } }, 500);
 setInterval(function(){ if (S.running) save(); }, 5000);
 document.addEventListener('visibilitychange', function(){
-  if (document.visibilityState === 'visible') { tick(); update(); if (S.running) requestWake(); }
+  if (document.visibilityState === 'visible') { tick(); update(); if (S.running) requestWake(); if (!isAdmin()) sync(); }
   else if (S.running) { tick(); save(); }
 });
 window.addEventListener('pagehide', function(){ tick(); save(); });
 
 applyLang();
+applyMode();
 render();
 if (S.running) requestWake();
 readLink();
