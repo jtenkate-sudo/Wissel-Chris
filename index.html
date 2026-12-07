@@ -327,6 +327,9 @@ function load(){
   var s = null;
   try { s = JSON.parse(lsGet(KEY)); } catch(e){ s = null; }
   if (!s || !Array.isArray(s.players)) return fresh();
+  // Eerdere versie stond op 'Speler 1' t/m 'Speler 8': vervang die door de echte startlijst, statistieken blijven staan.
+  if (s.players.length === START_NAMES.length && s.players.every(function(p,i){ return p.name === 'Speler ' + (i + 1); }))
+    s.players.forEach(function(p,i){ p.name = START_NAMES[i]; });
   return s;
 }
 function byId(id){ for (var i=0;i<S.players.length;i++) if (S.players[i].id === id) return S.players[i]; return null; }
